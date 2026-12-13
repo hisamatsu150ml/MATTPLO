@@ -267,3 +267,4 @@ input,select{background:var(--fld,var(--card))}
 .syi{margin:0 0 12px;padding-left:1.2em;font-size:13px;line-height:1.7;color:var(--sub)}.syi li{margin:2px 0}
 .kp{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0 4px;cursor:pointer}.kp input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
 .gbtn{display:inline-flex;gap:8px;align-items:center}.gbtn svg{background:#fff;border-radius:50%;padding:2px;width:22px;height:22px}
+#print,:root[data-c] #print{--bg:#fff;--dot:#fff;--card:#fff;--ink:#231f2e;--sub:#7a7385;--line:#efe2d6;--acc:#ff4f6d;--on:#fff;--yel:#ffd43b;--yink:#231f2e;--sp:#5b7cfa;--cp:#ffd6de;--wood:#c9a97c;--wood2:#a8875a;--tag:#fff0d1;--soft:#fffaf0;--fld:#fff;--bink:#231f2e;--bsub:#7a7385;--fpc:#ff4f6d;--fink:#231f2e;color-scheme:light}

@@ -4,7 +4,7 @@ const GOOGLE_CLIENT_ID=window.MATTPLO_CLIENT_ID||null;/* GitHub版：Google Clou
 const GSCOPE='https://www.googleapis.com/auth/drive.appdata openid email profile';
 const KEY='mattplo-v1';
 /* アップデート情報（GitHubへ上げるたびに日付と内容を更新。前回から24時間以内の追加は下に足していく） */
-const UPDATE={date:'2026-12-14',items:['小説モードと台本モードができました。','「かきおろし」と「あらすじ」の話を作れるようになりました。','話数ごとのページ数の小計を、好きな話数で区切れるようになりました。','Googleアカウントでログインすると、パソコンとスマホで同じ作品を使えるようになりました。','ときどきバックアップのお知らせが出るようになりました。','カラーテーマ「ダヘ」を追加しました。']};
+const UPDATE={date:'2026-12-14',items:['小説モードと台本モードができました。','「かきおろし」と「あらすじ」の話を作れるようになりました。','話数ごとのページ数の小計を、好きな話数で区切れるようになりました。','Googleアカウントでログインすると、パソコンとスマホで同じ作品を使えるようになりました。','ときどきバックアップのお知らせが出るようになりました。']};
 let tc=null,gtok=null,gexp=0,user=null,syncT,sync='';
 const GENRES=['少年','少女','青年','女性','TL','BL','百合','異世界','ホラー','エッセイ','４コマ','アダルト'];
 const COLORS=['#e2383f','#2f6bff','#1f9e6e','#e8920c','#8a4fd8','#2a2833','#d94f93','#2a9bbf'];
@@ -31,7 +31,7 @@ w.eps=[{id:uid(),sub:'はじまりの手紙',pages:[P('夜の町。屋根の上�
 {id:uid(),sub:'消えた宛先',pages:[P('翌朝。配達所のカウンター。\n所長「宛先のない手紙が届いた」'),P('ミナ、封筒を光にかざす。\n浮かび上がる星図。'),P('ミナ「これ、空の上の住所だ」')]}];
 D.works.push(w)}
 D=load();if(!D||!Array.isArray(D.works)){D={works:[]};seed();D.works.forEach(norm);save(true)}else D.works.forEach(norm);
-const THEMES=[["pop", "ミミ"], ["night", "マリア"], ["mono", "サワ"], ["retro", "シュリ"], ["khaki", "ダヘ"], ["rogo", "ロウゴ"]];
+const THEMES=[["pop", "シャーロット"], ["night", "ソフィア"], ["mono", "グレイス"], ["retro", "ナタリー"], ["khaki", "オリビア"], ["rogo", "ロウゴ"]];
 function setTheme(id){if(id==='pop'||!THEMES.some(t=>t[0]===id))delete document.documentElement.dataset.c;else document.documentElement.dataset.c=id;try{localStorage.setItem(KEY+'-theme',id)}catch(x){}}
 try{setTheme(localStorage.getItem(KEY+'-theme')||'pop')}catch(x){}
 const curTheme=()=>document.documentElement.dataset.c||'pop';
