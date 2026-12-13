@@ -58,15 +58,19 @@ a.parentNode.append(el)}
 const ACCT_ICON=$('#acct').innerHTML;
 async function gdInit(){if(!GOOGLE_CLIENT_ID)return;try{await loadJs('https://accounts.google.com/gsi/client');
 tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:GSCOPE,callback:gotTok,error_callback:()=>{if(!gtok){if(user)reFail=true;sync=user?'need':'';acct()}}});
-const st=gdSt();if(st.email&&st.keep===false){try{localStorage.removeItem(GDK)}catch(x){}}else if(st.email){user={email:st.email,name:st.name};sync='need';acct();armReauth()}}catch(e){sync='err';acct()}}
-function armReauth(){if(armReauth.on||!tc||!user)return;armReauth.on=true;const f=()=>{document.removeEventListener('pointerdown',f,true);document.removeEventListener('keydown',f,true);armReauth.on=false;if(!gtok&&user)tc.requestAccessToken({prompt:'',login_hint:user.email})};document.addEventListener('pointerdown',f,true);document.addEventListener('keydown',f,true)}
+const st=gdSt();if(st.email&&st.keep===false){try{localStorage.removeItem(GDK)}catch(x){}}else if(st.email){user={email:st.email,name:st.name};const k=tkGet();if(k&&k.em===st.email&&k.e>Date.now()){gtok=k.t;gexp=k.e;sync='ok';acct();pull()}else{sync='need';acct();armReauth()}}}catch(e){sync='err';acct()}}
+/* アクセストークン（有効1時間）を端末に一時保存して、開き直すたびのGoogle小窓を減らす */
+const TKK=KEY+'-tk';function tkSave(){try{const st=gdSt();if(st.keep===false&&KEEP!==true)return;localStorage.setItem(TKK,JSON.stringify({t:gtok,e:gexp,em:(user&&user.email)||st.email||''}))}catch(x){}}
+function tkGet(){try{return JSON.parse(localStorage.getItem(TKK)||'null')}catch(x){return null}}
+function tkDel(){try{localStorage.removeItem(TKK)}catch(x){}}
+function armReauth(){if(armReauth.on||!tc||!user)return;armReauth.on=true;const f=()=>{document.removeEventListener('pointerdown',f,true);armReauth.on=false;if(!gtok&&user)tc.requestAccessToken({prompt:'',login_hint:user.email})};document.addEventListener('pointerdown',f,true)}
 let KEEP=null;function login(){if(!tc)return toast('同期はGitHub版で使えます');tc.requestAccessToken(user?{prompt:'',login_hint:user.email}:{prompt:'select_account'})}
-async function gotTok(r){if(!r||r.error||!r.access_token){if(user)reFail=true;sync=user?'need':'';acct();return}reFail=false;gtok=r.access_token;gexp=Date.now()+((+r.expires_in||3600)-120)*1000;
-try{const u=await (await gapi('https://www.googleapis.com/oauth2/v3/userinfo')).json();const st=gdSt();if(st.email&&st.email!==u.email){st.sent={};st.meta='';st.metaUpd=0}st.email=u.email;st.name=u.name||'';if(KEEP!=null)st.keep=KEEP;gdSave(st);user={email:u.email,name:u.name||''}}catch(e){}
+async function gotTok(r){if(!r||r.error||!r.access_token){if(user)reFail=true;sync=user?'need':'';acct();return}reFail=false;gtok=r.access_token;gexp=Date.now()+((+r.expires_in||3600)-120)*1000;tkSave();
+try{const u=await (await gapi('https://www.googleapis.com/oauth2/v3/userinfo')).json();const st=gdSt();if(st.email&&st.email!==u.email){st.sent={};st.meta='';st.metaUpd=0}st.email=u.email;st.name=u.name||'';if(KEEP!=null)st.keep=KEEP;gdSave(st);user={email:u.email,name:u.name||''};tkSave()}catch(e){}
 acct();pull()}
-function logout(){try{gtok&&google.accounts.oauth2.revoke(gtok,()=>{})}catch(x){}gtok=null;user=null;sync='';try{localStorage.removeItem(GDK)}catch(x){}acct();toast('ログアウトしました（この端末の作品はそのまま残ります）')}
-async function gapi(url,opt={}){if(!gtok||Date.now()>gexp){gtok=null;sync='need';acct();armReauth();throw new Error('tok')}
-const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+gtok,...(opt.headers||{})}});if(r.status===401){gtok=null;sync='need';acct();armReauth();throw new Error('tok')}if(!r.ok)throw new Error('http'+r.status);return r}
+function logout(){try{gtok&&google.accounts.oauth2.revoke(gtok,()=>{})}catch(x){}gtok=null;tkDel();user=null;sync='';try{localStorage.removeItem(GDK)}catch(x){}acct();toast('ログアウトしました（この端末の作品はそのまま残ります）')}
+async function gapi(url,opt={}){if(!gtok||Date.now()>gexp){gtok=null;tkDel();sync='need';acct();armReauth();throw new Error('tok')}
+const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+gtok,...(opt.headers||{})}});if(r.status===401){gtok=null;tkDel();sync='need';acct();armReauth();throw new Error('tok')}if(!r.ok)throw new Error('http'+r.status);return r}
 async function upload(id,name,body,upd){const meta=id?{appProperties:{upd:String(upd)}}:{name,parents:['appDataFolder'],appProperties:{upd:String(upd)}},b='mp'+Math.random().toString(36).slice(2),
 data=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${body}\r\n--${b}--`;
 return (await gapi(`${UPL}${id?'/'+id:''}?uploadType=multipart&fields=id,name,appProperties`,{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:data,keepalive:data.length<60000})).json()}
