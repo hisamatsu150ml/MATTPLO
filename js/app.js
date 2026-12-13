@@ -46,8 +46,8 @@ function acct(){const b=$('#acct');b.classList.toggle('in',!!user);b.classList.t
 /* 同期状態のフキダシ */
 let reFail=false,bubX='';const GBK=KEY+'-gbub';
 function bub(){if(!GOOGLE_CLIENT_ID)return;const a=$('#acct');if(!a)return;let k='';
-if(!user){let g='';try{g=localStorage.getItem(GBK)||''}catch(x){}k=g==='never'?'':'guest'}else if(sync==='err'||(sync==='need'&&reFail))k='off';
-a.classList.toggle('warn',!!k);let el=$('#sbub');
+let nv=false;if(!user){let g='';try{g=localStorage.getItem(GBK)||''}catch(x){}nv=g==='never';k=nv?'':'guest'}else if(sync==='err'||(sync==='need'&&reFail))k='off';
+a.classList.toggle('warn',!!k||nv);let el=$('#sbub');
 let hide=!k||bubX===k;if(k==='guest'){let t=0;try{t=+localStorage.getItem(GBK)||0}catch(x){}if(Date.now()-t<864e5)hide=true}
 if(hide||!$('#modal').hidden){el&&el.remove();return}
 if(el&&el.dataset.k===k)return;el&&el.remove();el=document.createElement('div');el.id='sbub';el.dataset.k=k;el.className=k;el.setAttribute('role','status');
