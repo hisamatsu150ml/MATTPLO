@@ -46,12 +46,12 @@ function acct(){const b=$('#acct');b.classList.toggle('in',!!user);b.classList.t
 /* 同期状態のフキダシ */
 let reFail=false,bubX='';const GBK=KEY+'-gbub';
 function bub(){if(!GOOGLE_CLIENT_ID)return;const a=$('#acct');if(!a)return;let k='';
-if(!user)k='guest';else if(sync==='err'||(sync==='need'&&reFail))k='off';
+if(!user){let g='';try{g=localStorage.getItem(GBK)||''}catch(x){}k=g==='never'?'':'guest'}else if(sync==='err'||(sync==='need'&&reFail))k='off';
 a.classList.toggle('warn',!!k);let el=$('#sbub');
 let hide=!k||bubX===k;if(k==='guest'){let t=0;try{t=+localStorage.getItem(GBK)||0}catch(x){}if(Date.now()-t<864e5)hide=true}
 if(hide||!$('#modal').hidden){el&&el.remove();return}
 if(el&&el.dataset.k===k)return;el&&el.remove();el=document.createElement('div');el.id='sbub';el.dataset.k=k;el.className=k;el.setAttribute('role','status');
-el.innerHTML=k==='guest'?'<b>Googleアカウントでログインしていません</b>作品はこの端末のブラウザにだけ保存されています。ブラウザのデータ削除や機種変更で、作品が消える可能性があります。<div class="bb"><button class="hl" data-act="bubLogin">Googleでログイン</button><button data-act="backupAll">バックアップ</button></div><button class="x" data-act="bubClose" aria-label="閉じる">×</button>'
+el.innerHTML=k==='guest'?'<b>Googleアカウントでログインしていません</b>作品はこの端末のブラウザにだけ保存されています。ブラウザのデータ削除や機種変更で、作品が消える可能性があります。<div class="bb"><button class="hl" data-act="bubLogin">Googleでログイン</button><button data-act="bubNever">ログインせず使う</button><button data-act="backupAll">バックアップ</button></div><button class="x" data-act="bubClose" aria-label="閉じる">×</button>'
 :'<b>ログアウト状態のため、同期が止まっています</b>今の変更は、この端末にだけ保存されています。再接続すると、Googleドライブへの保存を再開します。<div class="bb"><button class="hl" data-act="bubLogin">再接続する</button><button data-act="backupAll">バックアップ</button></div><button class="x" data-act="bubClose" aria-label="閉じる">×</button>';
 a.parentNode.append(el)}
 const ACCT_ICON=$('#acct').innerHTML;
@@ -302,6 +302,7 @@ saveProf:()=>{const fb2=document.querySelector('#p_font .chip.on'),cb=document.q
 login:()=>{const k=document.getElementById('keep');if(k)KEEP=k.checked;close();login()},
 logout:()=>{close();logout()},
 bubLogin:()=>{reFail=false;bubX='';login()},
+bubNever:()=>{try{localStorage.setItem(GBK,'never')}catch(x){}bub();toast('ログインしたくなったら、右上の人型ボタンからログインできます')},
 bubClose:()=>{const el=$('#sbub');const k=el&&el.dataset.k;bubX=k||'';if(k==='guest'){try{localStorage.setItem(GBK,Date.now())}catch(x){}}bub()},
 syncNow:()=>{close();if(!gtok)return login();pull().then(()=>toast(sync==='ok'?'同期しました':'同期できませんでした'))},
 bear:b=>{const u=b.nextElementSibling;u.hidden=!u.hidden;b.setAttribute('aria-expanded',!u.hidden)},
