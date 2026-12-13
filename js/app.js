@@ -46,12 +46,13 @@ function acct(){const b=$('#acct');b.classList.toggle('in',!!user);b.classList.t
 /* 同期状態のフキダシ */
 let reFail=false,bubX='';const GBK=KEY+'-gbub';
 function bub(){if(!GOOGLE_CLIENT_ID)return;const a=$('#acct');if(!a)return;let k='';
-let nv=false;if(!user){let g='';try{g=localStorage.getItem(GBK)||''}catch(x){}nv=g==='never';k=nv?'':'guest'}else if(sync==='err'||(sync==='need'&&reFail))k='off';
+let nv=false;if(!user){let g='';try{g=localStorage.getItem(GBK)||''}catch(x){}nv=g==='never';k=nv?'':'guest'}else if(sync==='need'&&reFail)k='off';else if(sync==='err'&&gtok)k='err';
+if(sync==='err'&&gtok&&!bub.rt)bub.rt=setTimeout(()=>{bub.rt=0;if(gtok&&sync==='err')pull()},90000);
 a.classList.toggle('warn',!!k||nv);let el=$('#sbub');
 let hide=!k||bubX===k;if(k==='guest'){let t=0;try{t=+localStorage.getItem(GBK)||0}catch(x){}if(Date.now()-t<864e5)hide=true}
 if(hide||!$('#modal').hidden){el&&el.remove();return}
-if(el&&el.dataset.k===k)return;el&&el.remove();el=document.createElement('div');el.id='sbub';el.dataset.k=k;el.className=k;el.setAttribute('role','status');
-el.innerHTML=k==='guest'?'<b>Googleアカウントでログインしていません</b>作品はこの端末のブラウザにだけ保存されています。ブラウザのデータ削除や機種変更で、作品が消える可能性があります。<div class="bb"><button class="hl" data-act="bubLogin">Googleでログイン</button><button data-act="bubNever">ログインせず使う</button><button data-act="backupAll">バックアップ</button></div><button class="x" data-act="bubClose" aria-label="閉じる">×</button>'
+if(el&&el.dataset.k===k)return;el&&el.remove();el=document.createElement('div');el.id='sbub';el.dataset.k=k;el.className=k==='err'?'off':k;el.setAttribute('role','status');
+el.innerHTML=k==='err'?'<b>同期できていません</b>通信の状態か、Google側の不具合で同期が止まっています。変更はこの端末に保存されていて、つながりしだい自動で同期します。<div class="bb"><button class="hl" data-act="syncNow">今すぐ再試行</button><button data-act="backupAll">バックアップ</button></div><button class="x" data-act="bubClose" aria-label="閉じる">×</button>':k==='guest'?'<b>Googleアカウントでログインしていません</b>作品はこの端末のブラウザにだけ保存されています。ブラウザのデータ削除や機種変更で、作品が消える可能性があります。<div class="bb"><button class="hl" data-act="bubLogin">Googleでログイン</button><button data-act="bubNever">ログインせず使う</button><button data-act="backupAll">バックアップ</button></div><button class="x" data-act="bubClose" aria-label="閉じる">×</button>'
 :'<b>ログアウト状態のため、同期が止まっています</b>今の変更は、この端末にだけ保存されています。再接続すると、Googleドライブへの保存を再開します。<div class="bb"><button class="hl" data-act="bubLogin">再接続する</button><button data-act="backupAll">バックアップ</button></div><button class="x" data-act="bubClose" aria-label="閉じる">×</button>';
 a.parentNode.append(el)}
 const ACCT_ICON=$('#acct').innerHTML;
@@ -92,6 +93,7 @@ lsave()}
 async function push(){if(!gtok)return;if(busy){again=true;return}sync='sync';acct();busy=(async()=>{try{if(!lastPull)gfiles=await listFiles(),lastPull=Date.now();await pushNow();sync='ok'}catch(e){if(e.message!=='tok')sync='err'}acct();busy=null;if(again){again=false;push()}})()}
 function schedPush(ms){if(!gtok)return;clearTimeout(syncT);syncT=setTimeout(push,ms||30000)}
 document.addEventListener('visibilitychange',()=>{if(!gtok)return;if(document.hidden){clearTimeout(syncT);push()}else if(Date.now()-lastPull>120000)pull()});
+addEventListener('online',()=>{if(gtok)pull()});
 addEventListener('pagehide',()=>{if(gtok){clearTimeout(syncT);push()}});
 addEventListener('hashchange',()=>schedPush(3000));
 const W=id=>D.works.find(w=>w.id===id);
