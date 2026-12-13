@@ -42,14 +42,25 @@ const loadJs=u=>new Promise((ok,ng)=>{const e=document.createElement('script');e
 const GDK=KEY+'-gd',DRV='https://www.googleapis.com/drive/v3/files',UPL='https://www.googleapis.com/upload/drive/v3/files';
 const gdSt=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(GDK))}catch(x){}s=s||{};s.sent=s.sent||{};return s};
 const gdSave=s=>{try{localStorage.setItem(GDK,JSON.stringify(s))}catch(x){}};
-function acct(){const b=$('#acct');b.classList.toggle('in',!!user);b.classList.toggle('err',sync==='err'||sync==='need');if(user){b.textContent=((user.name||user.email||'?').trim()[0]||'?').toUpperCase();b.title=(sync==='need'?'再接続が必要：':'同期：')+(user.email||'')}else{b.innerHTML=ACCT_ICON;b.title='アカウント'}}
+function acct(){const b=$('#acct');b.classList.toggle('in',!!user);b.classList.toggle('err',sync==='err'||sync==='need');if(user){b.textContent=((user.name||user.email||'?').trim()[0]||'?').toUpperCase();b.title=(sync==='need'?'再接続が必要：':'同期：')+(user.email||'')}else{b.innerHTML=ACCT_ICON;b.title='アカウント'};bub()}
+/* 同期状態のフキダシ */
+let reFail=false,bubX='';const GBK=KEY+'-gbub';
+function bub(){if(!GOOGLE_CLIENT_ID)return;const a=$('#acct');if(!a)return;let k='';
+if(!user)k='guest';else if(sync==='err'||(sync==='need'&&reFail))k='off';
+a.classList.toggle('warn',!!k);let el=$('#sbub');
+let hide=!k||bubX===k;if(k==='guest'){let t=0;try{t=+localStorage.getItem(GBK)||0}catch(x){}if(Date.now()-t<864e5)hide=true}
+if(hide||!$('#modal').hidden){el&&el.remove();return}
+if(el&&el.dataset.k===k)return;el&&el.remove();el=document.createElement('div');el.id='sbub';el.dataset.k=k;el.className=k;el.setAttribute('role','status');
+el.innerHTML=k==='guest'?'<b>Googleアカウントでログインしていません</b>作品はこの端末のブラウザにだけ保存されています。ブラウザのデータ削除や機種変更で、作品が消える可能性があります。<div class="bb"><button class="hl" data-act="bubLogin">Googleでログイン</button><button data-act="backupAll">バックアップ</button></div><button class="x" data-act="bubClose" aria-label="閉じる">×</button>'
+:'<b>ログアウト状態のため、同期が止まっています</b>今の変更は、この端末にだけ保存されています。再接続すると、Googleドライブへの保存を再開します。<div class="bb"><button class="hl" data-act="bubLogin">再接続する</button><button data-act="backupAll">バックアップ</button></div><button class="x" data-act="bubClose" aria-label="閉じる">×</button>';
+a.parentNode.append(el)}
 const ACCT_ICON=$('#acct').innerHTML;
 async function gdInit(){if(!GOOGLE_CLIENT_ID)return;try{await loadJs('https://accounts.google.com/gsi/client');
-tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:GSCOPE,callback:gotTok,error_callback:()=>{if(!gtok){sync=user?'need':'';acct()}}});
+tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:GSCOPE,callback:gotTok,error_callback:()=>{if(!gtok){if(user)reFail=true;sync=user?'need':'';acct()}}});
 const st=gdSt();if(st.email&&st.keep===false){try{localStorage.removeItem(GDK)}catch(x){}}else if(st.email){user={email:st.email,name:st.name};sync='need';acct();armReauth()}}catch(e){sync='err';acct()}}
-function armReauth(){if(armReauth.on||!tc||!user)return;armReauth.on=true;const f=()=>{document.removeEventListener('pointerdown',f,true);armReauth.on=false;if(!gtok&&user)tc.requestAccessToken({prompt:'',login_hint:user.email})};document.addEventListener('pointerdown',f,true)}
+function armReauth(){if(armReauth.on||!tc||!user)return;armReauth.on=true;const f=()=>{document.removeEventListener('pointerdown',f,true);document.removeEventListener('keydown',f,true);armReauth.on=false;if(!gtok&&user)tc.requestAccessToken({prompt:'',login_hint:user.email})};document.addEventListener('pointerdown',f,true);document.addEventListener('keydown',f,true)}
 let KEEP=null;function login(){if(!tc)return toast('同期はGitHub版で使えます');tc.requestAccessToken(user?{prompt:'',login_hint:user.email}:{prompt:'select_account'})}
-async function gotTok(r){if(!r||r.error||!r.access_token){sync=user?'need':'';acct();return}gtok=r.access_token;gexp=Date.now()+((+r.expires_in||3600)-120)*1000;
+async function gotTok(r){if(!r||r.error||!r.access_token){if(user)reFail=true;sync=user?'need':'';acct();return}reFail=false;gtok=r.access_token;gexp=Date.now()+((+r.expires_in||3600)-120)*1000;
 try{const u=await (await gapi('https://www.googleapis.com/oauth2/v3/userinfo')).json();const st=gdSt();if(st.email&&st.email!==u.email){st.sent={};st.meta='';st.metaUpd=0}st.email=u.email;st.name=u.name||'';if(KEEP!=null)st.keep=KEEP;gdSave(st);user={email:u.email,name:u.name||''}}catch(e){}
 acct();pull()}
 function logout(){try{gtok&&google.accounts.oauth2.revoke(gtok,()=>{})}catch(x){}gtok=null;user=null;sync='';try{localStorage.removeItem(GDK)}catch(x){}acct();toast('ログアウトしました（この端末の作品はそのまま残ります）')}
@@ -247,7 +258,7 @@ try{window.print()}catch(x){toast('PDF書き出しできませんでした')}}
 
 /* モーダル */
 function modal(h){const m=$('#modal');m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false;const f=m.querySelector('input,button');f&&f.focus()}
-function close(){const m=$('#modal');m.hidden=true;m.innerHTML='';tmp=null}
+function close(){const m=$('#modal');m.hidden=true;m.innerHTML='';tmp=null;bub()}
 function ask(msg,ok,fn){pend=fn;modal(`<h3>${msg}</h3><div class="row"><span class="sp"></span><button data-act="close">キャンセル</button><button class="pri" data-act="ok">${ok}</button></div>`)}
 function settings(w,isNew){tmp={w,isNew,genres:[...w.genres],color:w.color,pat:w.pat||'none',mode:w.mode||'manga'};const labels=[...new Set(D.works.map(x=>x.label).filter(Boolean))];
 modal(`<h3>${isNew?'新しい作品':'作品の設定'}</h3>
@@ -290,6 +301,8 @@ pfont:b=>{b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('
 saveProf:()=>{const fb2=document.querySelector('#p_font .chip.on'),cb=document.querySelector('#p_cols .chip.on');D.profile={...(D.profile||{}),name:$('#p_name').value.trim(),pdfFont:fb2?fb2.dataset.k:'H',pdfCols:cb&&cb.dataset.k==='1'?1:2};save(true);close();toast('保存しました')},
 login:()=>{const k=document.getElementById('keep');if(k)KEEP=k.checked;close();login()},
 logout:()=>{close();logout()},
+bubLogin:()=>{reFail=false;bubX='';login()},
+bubClose:()=>{const el=$('#sbub');const k=el&&el.dataset.k;bubX=k||'';if(k==='guest'){try{localStorage.setItem(GBK,Date.now())}catch(x){}}bub()},
 syncNow:()=>{close();if(!gtok)return login();pull().then(()=>toast(sync==='ok'?'同期しました':'同期できませんでした'))},
 bear:b=>{const u=b.nextElementSibling;u.hidden=!u.hidden;b.setAttribute('aria-expanded',!u.hidden)},
 trash:b=>{delPages(targetSet(+b.dataset.i))},
