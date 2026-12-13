@@ -250,6 +250,7 @@ input,select{background:var(--fld,var(--card))}
 .ep.ar .no,.ep.kk .no{font-size:15px;padding:4px 8px;border-radius:8px;white-space:nowrap;letter-spacing:0}
 
 .tags i.md{background:var(--sp);color:#fff}
+.tags i:not(.md){background:var(--card);border:1.5px solid var(--ink);padding:0 8px;line-height:1.5}
 .esw{flex:none;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;color:var(--bink,var(--ink))}
 .esw input{position:absolute;opacity:0;width:0;height:0;min-height:0}
 .esw .tg{width:36px;height:20px;border-radius:99px;background:var(--line);position:relative;transition:background .15s;flex:none}
