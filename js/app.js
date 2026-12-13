@@ -494,7 +494,7 @@ scAdd:b=>{const e=cur.e,i=Math.min(SCI,e.sc.length-1);const nb=BK(b.dataset.k,b.
 let RB=null;
 /* 入力まわり */
 document.addEventListener('input',ev=>{const t=ev.target;if(!t.classList&&t.id!=='nvt')return;
-if(t.id==='nvt'){if(ev.isComposing){cur.e.nv=t.value;nvStat();save();return}const it=ev.inputType||'';if(it.startsWith('insert'))nvFix(t,/Paste|Drop/.test(it));nvDone(t)}
+if(t.id==='nvt'){if(ev.isComposing){cur.e.nv=t.value;nvStat();save();return}const it=ev.inputType||'';if(it.startsWith('insert')){const dl=t.value.split('\n').length-(cur.e.nv||'').split('\n').length;nvFix(t,/Paste|Drop|Replacement/.test(it)||dl>1||(dl===1&&!/LineBreak|Paragraph/.test(it)))}nvDone(t)}
 else if(t.classList.contains('sbta')){cur.e.sc[+t.dataset.i].t=t.value;fitS(t);save();scStat();if(!ev.isComposing)scAuto(t)}
 else if(t.classList.contains('sn')){cur.e.sc[+t.dataset.i].n=t.value;save();if(!ev.isComposing)snAuto(t)}});
 document.addEventListener('compositionend',ev=>{const t=ev.target;if(t.id==='nvt'){nvFix(t,false);nvDone(t)}else if(t.classList&&t.classList.contains('sbta')){cur.e.sc[+t.dataset.i].t=t.value;scAuto(t)}else if(t.classList&&t.classList.contains('sn')){cur.e.sc[+t.dataset.i].n=t.value;snAuto(t)}});
