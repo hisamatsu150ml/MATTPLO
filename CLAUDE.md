@@ -23,6 +23,10 @@
 - `tools/build_preview.py`：分割ファイルからアーティファクト用の1ファイルHTMLを作ります。
 - デザイン素材（PDF見本、テーマ案、宣伝画像など）は `/mnt/project-files/mattplo/design/` にあります。
 
+### GitHubに上げるとき
+- `index.html` の `css/style.css?v=...`・`js/config.js?v=...`・`js/app.js?v=...` の版番号を毎回上げます（ブラウザのキャッシュ対策）。
+- `UPDATE` の日付と内容を更新します。
+
 ### プレビュー（アーティファクト）の更新手順
 1. `python3 tools/build_preview.py` を実行すると、`/mnt/project-files/mattplo/index.html` を生成します。
    - クライアントIDは null になり、Google同期はプレビューでは無効になります。
