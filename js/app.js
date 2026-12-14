@@ -4,7 +4,7 @@ const GOOGLE_CLIENT_ID=window.MATTPLO_CLIENT_ID||null;/* GitHub版：Google Clou
 const GSCOPE='https://www.googleapis.com/auth/drive.appdata openid email profile';
 const KEY='mattplo-v1';
 /* アップデート情報（GitHubへ上げるたびに日付と内容を更新。前回から24時間以内の追加は下に足していく） */
-const UPDATE={date:'2026-12-14',items:['小説モードと台本モードができました。','「かきおろし」と「あらすじ」の話を作れるようになりました。','話数ごとのページ数の小計を、好きな話数で区切れるようになりました。','Googleアカウントでログインすると、パソコンとスマホで同じ作品を使えるようになりました。','ときどきバックアップのお知らせが出るようになりました。']};
+const UPDATE={date:'2026-12-14',items:['小説モードと台本モードができました。','「かきおろし」と「あらすじ」の話を作れるようになりました。','話数ごとのページ数の小計を、好きな話数で区切れるようになりました。','Googleアカウントでログインすると、パソコンとスマホで同じ作品を使えるようになりました。','ときどきバックアップのお知らせが出るようになりました。','途中の話数から使い始められるように、「第〇話～第〇話を作業済みにする」ボタンを追加しました。','作品フォルダで話の表紙をドラッグ（スマホは長押ししてから）すると、話の順番を入れ替えられるようになりました。']};
 let tc=null,gtok=null,gexp=0,user=null,syncT,sync='';
 const GENRES=['少年','少女','青年','女性','TL','BL','百合','異世界','ホラー','エッセイ','４コマ','アダルト'];
 const COLORS=['#e2383f','#2f6bff','#1f9e6e','#e8920c','#8a4fd8','#2a2833','#d94f93','#2a9bbf'];
@@ -24,7 +24,7 @@ const unn=e=>e.kaki||e.ara;
 const epNo=(w,e)=>unn(e)?0:w.eps.filter(x=>!unn(x)).indexOf(e)+1;
 const epLb=(w,e)=>e.ara?'あらすじ':e.kaki?'かきおろし':`第${epNo(w,e)}話`;
 const newWork=t=>({id:uid(),title:t,label:'',genres:[],free:'',color:COLORS[D.works.length%COLORS.length],unit:5,pat:'none',mode:'manga',nv:{vert:true,font:'M'},ne:{enc:'utf8',dir:'v',size:10.5},eps:[],at:Date.now()});
-function norm(w){w.id=String(w.id||uid()).replace(/[^a-z0-9]/gi,'').toLowerCase()||uid();w.title=w.title||'無題の作品';w.label=w.label||'';w.genres=Array.isArray(w.genres)?w.genres:[];w.free=w.free||'';w.color=w.color||COLORS[0];w.pat=PATS.some(p=>p[0]===w.pat)?w.pat:'none';w.unit=Math.max(1,Math.min(99,parseInt(w.unit)||5));w.mode=['manga','novel','script'].includes(w.mode)?w.mode:'manga';w.nv=Object.assign({vert:true,font:'M'},w.nv||{});w.sv=Object.assign({vert:false,font:'R'},w.sv||{});w.ne=Object.assign({enc:'utf8',dir:'v',size:10.5},w.ne||{});w.eps=(w.eps||[]).map(e=>({kaki:!!e.kaki&&!e.ara,ara:!!e.ara,nv:String(e.nv||''),sc:(Array.isArray(e.sc)?e.sc:[]).map(b=>({k:['h','a','d','b'].includes(b.k)?b.k:'a',n:String(b.n||''),t:String(b.t||''),c:!!b.c})),id:String(e.id||uid()).replace(/[^a-z0-9]/gi,'').toLowerCase()||uid(),sub:e.sub||'',pages:(e.pages&&e.pages.length?e.pages:[{t:''}]).map(p=>({t:String(p.t||''),c:!!p.c,s:!!p.s,pid:String(p.pid||uid()),sp:p.sp?String(p.sp):''}))}));w.eps.forEach(e=>e.pages.forEach((p,i)=>{if(p.s&&!p.sp&&i>0)p.sp=e.pages[i-1].pid}));return w}
+function norm(w){w.id=String(w.id||uid()).replace(/[^a-z0-9]/gi,'').toLowerCase()||uid();w.title=w.title||'無題の作品';w.label=w.label||'';w.genres=Array.isArray(w.genres)?w.genres:[];w.free=w.free||'';w.color=w.color||COLORS[0];w.pat=PATS.some(p=>p[0]===w.pat)?w.pat:'none';w.unit=Math.max(1,Math.min(99,parseInt(w.unit)||5));w.mode=['manga','novel','script'].includes(w.mode)?w.mode:'manga';w.nv=Object.assign({vert:true,font:'M'},w.nv||{});w.sv=Object.assign({vert:false,font:'R'},w.sv||{});w.ne=Object.assign({enc:'utf8',dir:'v',size:10.5},w.ne||{});w.eps=(w.eps||[]).map(e=>({kaki:!!e.kaki&&!e.ara,ara:!!e.ara,done:!!e.done,nv:String(e.nv||''),sc:(Array.isArray(e.sc)?e.sc:[]).map(b=>({k:['h','a','d','b'].includes(b.k)?b.k:'a',n:String(b.n||''),t:String(b.t||''),c:!!b.c})),id:String(e.id||uid()).replace(/[^a-z0-9]/gi,'').toLowerCase()||uid(),sub:e.sub||'',pages:(e.pages&&e.pages.length?e.pages:[{t:''}]).map(p=>({t:String(p.t||''),c:!!p.c,s:!!p.s,pid:String(p.pid||uid()),sp:p.sp?String(p.sp):''}))}));w.eps.forEach(e=>e.pages.forEach((p,i)=>{if(p.s&&!p.sp&&i>0)p.sp=e.pages[i-1].pid}));return w}
 function seed(){const w=newWork('星降る町の配達人（サンプル）');w.label='ほしぞらコミックス';w.sample=true;w.genres=['少年','異世界'];
 const P=(t,c,s)=>({t,c:!!c,s:!!s,pid:uid(),sp:''});
 w.eps=[{id:uid(),sub:'はじまりの手紙',pages:[P('夜の町。屋根の上を走る少女・ミナ。\n手には光る手紙。',1),P('ミナ「間に合え……！」\n時計塔の鐘が鳴る。',1),P('見開き：町全体を見下ろす大ゴマ。\n星がいっせいに降ってくる。',0,1),P('ミナ、手紙を窓に差し入れる。\n中から寝ぼけた少年の声。'),P('少年「……誰？」\nミナ、にっと笑って去る。')]},
@@ -144,13 +144,13 @@ w.eps.forEach(e=>{if(!cu||(!unn(e)&&cu.n>=u)){cu={eps:[],n:0,a:0,b:0};chunks.pus
 if(!chunks.length)chunks.push({eps:[],n:0});
 let groups='';chunks.forEach((c,ci)=>{const gs=sumW(w,c.eps),last=ci===chunks.length-1,spn=[...new Set(c.eps.filter(unn).map(e=>epLb(w,e)))];
 const ttl=(c.n?(c.a===c.b?`第${c.a}話`:`第${c.a}–${c.b}話`):'')+(spn.length?(c.n?'＋':'')+spn.join('・'):'');
-groups+=`<section class="grp">${c.eps.length?`<h3>${ttl}<small>${gs.t}${gs.u}${mg?`・ピック${gs.c}p（${pct(gs.c,gs.t)}%）`:''}</small></h3>`:''}<div class="grid">${c.eps.map(e=>{const es=sumW(w,[e]);return`<div><button class="ep${e.ara?' ar':e.kaki?' kk':''}${S.has(e.id)?' on':''}" style="--c:${esc(w.color)}" data-act="openEp" data-id="${e.id}"><span class="no">${epLb(w,e)}</span><span class="sb">${esc(e.sub)}</span>${sel?'<span class="ck"></span>':''}</button><div class="epm">${es.t}${es.u}${mg?` <em>${pct(es.c,es.t)}%</em>`:''}</div></div>`}).join('')}${last&&!sel?'<div><button class="addep" data-act="addEp">＋ 話を追加</button></div><div><button class="addep" data-act="addKaki">＋ かきおろしを追加</button></div>':''}</div></section>`});
+groups+=`<section class="grp">${c.eps.length?`<h3>${ttl}<small>${gs.t}${gs.u}${mg?`・ピック${gs.c}p（${pct(gs.c,gs.t)}%）`:''}</small></h3>`:''}<div class="grid">${c.eps.map(e=>{const es=sumW(w,[e]);return`<div><button class="ep${e.ara?' ar':e.kaki?' kk':''}${e.done?' dn':''}${S.has(e.id)?' on':''}" style="--c:${esc(w.color)}" data-act="openEp" data-id="${e.id}"><span class="no">${epLb(w,e)}</span><span class="sb">${e.done?'作業済み':esc(e.sub)}</span>${sel&&!e.done?'<span class="ck"></span>':''}</button><div class="epm">${e.done?'—':`${es.t}${es.u}${mg?` <em>${pct(es.c,es.t)}%</em>`:''}`}</div></div>`}).join('')}${last&&!sel?'<div><button class="addep" data-act="addEp">＋ 話を追加</button></div><div><button class="addep" data-act="addKaki">＋ かきおろしを追加</button></div>':''}</div></section>`});
 
 app.innerHTML=`<header class="top"><button class="back" data-act="home">‹ 本棚</button><div class="tools"><button class="hl" data-act="selMode">${sel?'選択をやめる':'話を選んで書き出し'}</button>${mg?'':'<button data-act="nvOutSet">書き出し設定</button>'}<button data-act="settings">設定</button><button data-act="backupWork">この作品をバックアップ</button></div></header>
 <section class="whead" style="--c:${esc(w.color)}"><div class="mini" data-p="${w.pat}" style="${pst(w)}"></div><div><h2>${esc(w.title)}</h2><div class="tags"><i class="md">${MN[w.mode]}</i>${[w.label,...w.genres,w.free].filter(Boolean).map(g=>`<i>${esc(g)}</i>`).join('')}</div><p class="tot">全${w.eps.length}話・合計 <b>${s.t}</b>${s.u}${mg?`・ピック${s.c}p（${pct(s.c,s.t)}%）`:''}</p></div></section>
 
 ${sel?`<div class="selbar"><span style="width:100%;font-size:14px;color:var(--sub)">書き出す話をタップして選んでください</span><button data-act="selAll">${S.size===w.eps.length?'選択解除':'すべて選択'}</button><span>${S.size}話を選択中</span><span class="sp"></span><button data-act="pdf">PDF書き出し</button><button data-act="txt">テキスト保存</button><button data-act="copy">コピー</button></div>`:''}
-<div class="bar"><span>${mg?'ページ数':'文字数'}の小計</span><label><input type="checkbox" data-unit="5"${u===5?' checked':''}>5話ごと</label><label><input type="checkbox" data-unit="6"${u===6?' checked':''}>6話ごと</label><label class="cu"><input type="checkbox" data-unit="c"${cust?' checked':''}>自由<input type="number" id="cuv" min="1" max="99" inputmode="numeric" placeholder="例10" value="${cust?u:''}" aria-label="何話ごとか">話ごと</label></div>
+<div class="bar"><span>${mg?'ページ数':'文字数'}の小計</span><label><input type="checkbox" data-unit="5"${u===5?' checked':''}>5話ごと</label><label><input type="checkbox" data-unit="6"${u===6?' checked':''}>6話ごと</label><label class="cu"><input type="checkbox" data-unit="c"${cust?' checked':''}>自由<input type="number" id="cuv" min="1" max="99" inputmode="numeric" placeholder="例10" value="${cust?u:''}" aria-label="何話ごとか">話ごと</label><span class="dnset">第<input id="dna" type="text" inputmode="numeric" maxlength="3" placeholder="1" aria-label="何話から">話～第<input id="dnb" type="text" inputmode="numeric" maxlength="3" placeholder="5" aria-label="何話まで">話を<button data-act="doneSet">作業済みにする</button></span></div>
 <main>${groups}</main>`}
 
 /* プロット編集 */
@@ -173,16 +173,14 @@ function snap(){return cur.e.pages.map(p=>({...p}))}
 function showUndo(msg,before){UNDO={e:cur.e,pages:before};$('#undoMsg').textContent=msg;$('#undo').hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{$('#undo').hidden=true},9000)}
 function hideUndo(){$('#undo').hidden=true;clearTimeout(undoT)}
 /* 並べ替え・削除後の見開き：偶数ページ分なら同じ2ページが隣り合う偶数位置のものだけ残し、奇数ページ分なら影響位置以降を解除 */
-function fixSpreads(oldPs,newPs,count,minIdx){const partner=new Map();oldPs.forEach((p,i)=>{if(p.s&&i>0)partner.set(p,oldPs[i-1])});const even=count%2===0;
-newPs.forEach((p,i)=>{if(!p.s)return;if(even){if(!(partner.get(p)===newPs[i-1]&&okS(i)))p.s=false}else if(i>=minIdx)p.s=false;if(i===0)p.s=false})}
 function targetSet(i){const p=cur.e.pages[i];return SEL.has(p)&&SEL.size>0?cur.e.pages.filter(x=>SEL.has(x)):[p]}
 function delPages(list){const e=cur.e,old=e.pages.slice(),before=snap();let keep=old.filter(p=>!list.includes(p));
 if(!keep.length){keep=[NP('')]}
-const minIdx=Math.min(...list.map(p=>old.indexOf(p)));e.pages=keep;SEL.clear();save();pages();showUndo(`${list.length}ページを削除しました`,before)}
+e.pages=keep;SEL.clear();save();pages();showUndo(`${list.length}ページを削除しました`,before)}
 function movePages(list,k){const e=cur.e,old=e.pages.slice(),before=snap(),idx=list.map(p=>old.indexOf(p)).sort((a,b)=>a-b);
 const mv=idx.map(i=>old[i]),rest=old.filter(p=>!mv.includes(p));let pos=0;for(let j=0;j<k;j++)if(!mv.includes(old[j]))pos++;
 const np=[...rest.slice(0,pos),...mv,...rest.slice(pos)];if(np.every((p,i)=>p===old[i]))return;
-const minIdx=Math.min(idx[0],pos);e.pages=np;save();pages();showUndo(`${mv.length}ページを移動しました`,before)}
+e.pages=np;save();pages();showUndo(`${mv.length}ページを移動しました`,before)}
 let DR=null,lastPT='mouse',NC=0,GH=null,armT=0;
 function selUI(){const b=$('#selbar');if(!b)return;const n=SEL.size,show=n>0&&lastPT!=='mouse'&&!!cur.e;b.hidden=!show;if(show)$('#selMsg').textContent=`${n}ページ選択中（番号を長押ししてドラッグで移動）`}
 function selSet(p,v){v?SEL.add(p):SEL.delete(p);const el=document.querySelectorAll('#pages .pg')[cur.e.pages.indexOf(p)];if(el)el.classList.toggle('sel',SEL.has(p));selUI()}
@@ -210,6 +208,27 @@ document.querySelectorAll('#pages .pg.arm').forEach(x=>x.classList.remove('arm')
 if(!d.moved){if(!d.sel&&!d.touch)return;const p=cur.e.pages[d.i];if(!p)return;if(d.touch)NC=Date.now();selSet(p,!SEL.has(p));return}
 NC=Date.now();document.querySelectorAll('#pages .pg.drg').forEach(x=>x.classList.remove('drg'));if(ev.type==='pointerup')movePages(d.list,d.k)};
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+/* 作品フォルダ：表紙をドラッグして話の順番を入れ替える（マウスはそのままドラッグ、タッチは長押ししてから） */
+let FD=null,fdT=0;const fdOk=()=>cur.w&&!cur.e&&!sel&&/^#w-/.test(location.hash);
+const fdMark=()=>document.querySelectorAll('main .ep.dl,main .ep.dr').forEach(x=>x.classList.remove('dl','dr'));
+document.addEventListener('pointerdown',ev=>{if(ev.button!==0||!fdOk())return;const t=ev.target.closest&&ev.target.closest('main .ep[data-id]');if(!t)return;
+const touch=ev.pointerType!=='mouse';FD={id:t.dataset.id,el:t,x:ev.clientX,y:ev.clientY,on:!touch,moved:false,touch,to:null};clearTimeout(fdT);
+if(touch)fdT=setTimeout(()=>{if(!FD)return;FD.on=true;t.classList.add('arm');if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}},400)});
+document.addEventListener('pointermove',ev=>{if(!FD)return;const d=Math.hypot(ev.clientX-FD.x,ev.clientY-FD.y);
+if(!FD.on){if(d>10){clearTimeout(fdT);FD=null}return}
+if(!FD.moved){if(d<6)return;FD.moved=true;document.body.classList.add('gragging');FD.el.classList.remove('arm');const g=FD.el.cloneNode(true);g.id='epghost';g.removeAttribute('data-act');g.style.width=FD.el.offsetWidth+'px';document.body.append(g);FD.g=g;FD.el.classList.add('drg')}
+const W2=FD.el.offsetWidth,H2=FD.el.offsetHeight;FD.g.style.transform=`translate(${ev.clientX-W2/2}px,${ev.clientY-(FD.touch?H2+16:H2/2)}px)`;
+fdMark();FD.to=null;const el=document.elementFromPoint(ev.clientX,ev.clientY),t=el&&el.closest&&el.closest('main .ep[data-id]');
+if(t&&t!==FD.el){const r=t.getBoundingClientRect(),after=ev.clientX>r.left+r.width/2;t.classList.add(after?'dr':'dl');FD.to={id:t.dataset.id,after}}
+if(ev.clientY<80)scrollBy(0,-18);else if(innerHeight-ev.clientY<100)scrollBy(0,18)});
+document.addEventListener('touchmove',ev=>{if(FD&&FD.on&&ev.cancelable)ev.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',ev=>{if(FD&&FD.on)ev.preventDefault()});
+const fdEnd=ev=>{clearTimeout(fdT);if(!FD)return;const f=FD;FD=null;document.body.classList.remove('gragging');if(f.g)f.g.remove();f.el.classList.remove('arm','drg');fdMark();
+if(f.touch&&f.on&&!f.moved){NC=Date.now();return}if(!f.moved)return;NC=Date.now();if(ev.type!=='pointerup'||!f.to||!fdOk())return;
+const w=cur.w,before=w.eps.slice(),e=w.eps.find(x=>x.id===f.id);if(!e)return;const from=epLb(w,e),rest=w.eps.filter(x=>x!==e);let k=rest.findIndex(x=>x.id===f.to.id);if(k<0)return;if(f.to.after)k++;rest.splice(k,0,e);
+if(rest.every((x,i)=>x===before[i]))return;w.eps=rest;save(true);route();const to=epLb(w,e);
+UNDO={w,eps:before};$('#undoMsg').textContent=from===to?`${from}の位置を移動しました`:`${from}を${to}に移動しました`;$('#undo').hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{$('#undo').hidden=true},9000)};
+document.addEventListener('pointerup',fdEnd);document.addEventListener('pointercancel',fdEnd);
 let ENTSH=false,LE={t:null,time:0};
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter')ENTSH=ev.shiftKey},true);
 document.addEventListener('beforeinput',ev=>{const t=ev.target;if(!t.matches||!t.matches('#pages textarea')||(ev.inputType!=='insertLineBreak'&&ev.inputType!=='insertParagraph'))return;
@@ -219,7 +238,7 @@ if(LE.t===t&&now-LE.time<400&&t.selectionStart===t.selectionEnd&&t.value[t.selec
 LE={t,time:now}});
 document.addEventListener('contextmenu',ev=>{const t=ev.target;if(!t.closest)return;if(t.closest('.nb'))ev.preventDefault();
 const sp=t.closest('.sep');if(sp&&lastPT==='mouse'&&cur.e){ev.preventDefault();const before=snap();merge(+sp.dataset.i);showUndo('区切りを結合しました',before)}});
-document.addEventListener('keydown',ev=>{if(ev.key==='Shift')document.body.classList.add('shiftk');if(ev.key==='Escape'&&SEL.size)selClear()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing&&ev.target.closest&&ev.target.closest('.dnset')){ev.preventDefault();A.doneSet();return}if(ev.key==='Shift')document.body.classList.add('shiftk');if(ev.key==='Escape'&&SEL.size)selClear()});
 document.addEventListener('keyup',ev=>{if(ev.key==='Shift')document.body.classList.remove('shiftk')});
 addEventListener('blur',()=>document.body.classList.remove('shiftk'));
 function dropEmpty(i,focus){const ps=cur.e.pages;if(ps.length<2||!ps[i]||ps[i].t.trim())return false;
@@ -315,7 +334,7 @@ bear:b=>{const u=b.nextElementSibling;u.hidden=!u.hidden;b.setAttribute('aria-ex
 trash:b=>{delPages(targetSet(+b.dataset.i))},
 selDel:()=>{const l=[...SEL];if(l.length)delPages(l)},
 selClear,
-undo:()=>{if(!UNDO)return;const u=UNDO;UNDO=null;hideUndo();if(cur.e!==u.e)return;u.e.pages=u.pages;SEL.clear();save();pages();toast('元に戻しました')},
+undo:()=>{if(!UNDO)return;const u=UNDO;UNDO=null;hideUndo();if(u.eps){if(cur.w===u.w&&!cur.e&&u.w.eps.length===u.eps.length&&u.eps.every(x=>u.w.eps.includes(x))){u.w.eps=u.eps;save(true);route();toast('元に戻しました')}return}if(cur.e!==u.e)return;u.e.pages=u.pages;SEL.clear();save();pages();toast('元に戻しました')},
 home:()=>go('shelf'),
 openWork:b=>go('w-'+b.dataset.id),
 newWork:()=>settings(newWork(''),true),
@@ -333,9 +352,15 @@ close,
 ok:()=>{const f=pend;pend=null;close();f&&f()},
 addEp:()=>{cur.w.eps.push(newEp());save(true);route()},
 addKaki:()=>{const e=newEp();e.kaki=true;cur.w.eps.push(e);save(true);route()},
-openEp:b=>{if(sel){S.has(b.dataset.id)?S.delete(b.dataset.id):S.add(b.dataset.id);route()}else go(`e-${cur.w.id}-${b.dataset.id}`)},
+openEp:b=>{if(Date.now()-NC<300)return;const de=cur.w.eps.find(x=>x.id===b.dataset.id);if(de&&de.done){if(!sel){tmp=de;modal(`<h3>${epLb(cur.w,de)}は作業済みです</h3><p class="hint">ほかのアプリなどで執筆済みの話として、グレーで表示しています。</p><div class="row"><span class="sp"></span><button data-act="close">閉じる</button><button class="pri" data-act="undone">作業済みを解除する</button></div>`)}return}if(sel){S.has(b.dataset.id)?S.delete(b.dataset.id):S.add(b.dataset.id);route()}else go(`e-${cur.w.id}-${b.dataset.id}`)},
 selMode:()=>{sel=!sel;S.clear();route()},
-selAll:()=>{const all=S.size===cur.w.eps.length;S.clear();if(!all)cur.w.eps.forEach(e=>S.add(e.id));route()},
+selAll:()=>{const es=cur.w.eps.filter(e=>!e.done),all=S.size===es.length;S.clear();if(!all)es.forEach(e=>S.add(e.id));route()},
+undone:()=>{const e=tmp;if(e){e.done=false;save(true)}close();route()},
+doneSet:()=>{const w=cur.w,nb=id=>parseInt(($(id).value||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[^0-9]/g,'')),a=nb('#dna'),b=nb('#dnb');
+if(!(a>=1)||!(b>=1))return toast('話数を数字で入れてください');if(a>b)return toast('左の話数は右の話数以下にしてください');if(b>300)return toast('300話までにしてください');
+let nums=w.eps.filter(e=>!unn(e));while(nums.length<b){const e=newEp(),li=w.eps.lastIndexOf(nums[nums.length-1]);w.eps.splice(li+1,0,e);nums.push(e)}
+nums.slice(a-1,b).forEach(e=>e.done=true);if(!nums.slice(b).some(e=>!e.done)){const e=newEp(),li=w.eps.lastIndexOf(nums[nums.length-1]);w.eps.splice(li+1,0,e)}
+save(true);route();toast(a===b?`第${a}話を作業済みにしました`:`第${a}～${b}話を作業済みにしました`)},
 pdf:()=>S.size?pdf():toast('話を選んでください'),
 txt:()=>S.size?dlTxt(`${fname(cur.w.title)}_${stamp()}.txt`,allText()):toast('話を選んでください'),
 copy:()=>S.size?copy(allText()):toast('話を選んでください'),

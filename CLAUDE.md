@@ -38,12 +38,14 @@
 - localStorage のキー：`mattplo-v1`（本体 D）、`-theme`、`-cut`、`-gd`（同期状態）、`-gbub`（未ログインのお知らせ。'never' か時刻）、`-bk`、`-bksnooze`、`-since`
 - `D = {works:[...], profile:{name,pdfFont,pdfCols,ne:{novel:{enc,dir,size},script:{...}}}, del:{id:time}}`
 - work：`{id,title,label,genres,free,color,pat,unit,mode:'manga'|'novel'|'script',nv:{vert,font:'M'|'G'|'R'},sv:{vert,font},ent,eps:[...],upd,sample?}`
-- episode：`{id,sub,kaki,ara,nv:string,sc:[{k:'h'|'a'|'d'|'b',n,t,c}],pages:[{t,c,s,pid,sp}]}`
+- episode：`{id,sub,kaki,ara,done,nv:string,sc:[{k:'h'|'a'|'d'|'b',n,t,c}],pages:[{t,c,s,pid,sp}]}`
 - `norm()` が欠けた項目を埋めます。`sample` 付きの作品は同期しません。
 
 ## 主な仕様
 - 漫画：Enterを2回押すとページを区切り、ノンブルを自動でふります。ほかに、見開き、ピック（★）率、話ごとの小計（5話・6話・自由入力）、Enter区切りの ON/OFF があります。
 - かきおろし・あらすじの話は、番号を飛ばします（`unn(e)`）。
+- 作業済み（`e.done`）：小計バー右端の「第〇話～第〇話を作業済みにする」（`doneSet`、全角数字OK）。グレー表紙になり、次の話を自動追加。タップで解除。
+- 作品フォルダで表紙をドラッグ（タッチは長押し400ms）すると `w.eps` の順番を変えます（`FD`/`fdEnd`、元に戻すあり）。話数・書き出しは並び順から毎回計算します。
 - 小説モード：縦書き・横書きと3種類のフォント（M=BIZ UDP明朝、G=Noto Sans JP、R=Zen丸ゴシック）、ルビ（`｜親《ルビ》`）があります。自動修正は `lnFix`/`nvFix`/`nvNorm` です。
   - ダッシュと三点リーダーは2つ以上にそろえます。
   - 段落の頭に全角スペースを入れます（かぎかっこの行は除きます）。
