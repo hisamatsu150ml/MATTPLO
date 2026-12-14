@@ -240,7 +240,7 @@ let groups='';chunks.forEach((c,ci)=>{const gs=sumW(w,c.eps),last=ci===chunks.le
 const ttl=(c.n?(c.a===c.b?`第${c.a}話`:`第${c.a}–${c.b}話`):'')+(spn.length?(c.n?'＋':'')+spn.join('・'):'');
 groups+=`<section class="grp">${c.eps.length?`<h3>${ttl}<small>${gs.t}${gs.u}${mg?`・ピック${gs.c}p（${pct(gs.c,gs.t)}%）`:''}</small></h3>`:''}<div class="grid">${c.eps.map(e=>{const es=sumW(w,[e]);return`<div><button class="ep${e.ara?' ar':e.kaki?' kk':''}${e.done?' dn':''}${S.has(e.id)?' on':''}" style="--c:${esc(w.color)}" data-act="openEp" data-id="${e.id}"><span class="no">${epLb(w,e)}</span><span class="sb">${e.done?'作業済み':esc(e.sub)}</span>${sel&&!e.done?'<span class="ck"></span>':''}</button><div class="epm">${e.done?'—':`${es.t}${es.u}${mg?` <em>${pct(es.c,es.t)}%</em>`:''}`}</div></div>`}).join('')}${last&&!sel?'<div><button class="addep" data-act="addEp">＋ 話を追加</button></div><div><button class="addep" data-act="addKaki">＋ かきおろしを追加</button></div>':''}</div></section>`});
 
-app.innerHTML=`<header class="top"><button class="back" data-act="home">‹ 本棚</button><div class="tools"><button class="hl" data-act="selMode">${sel?'選択をやめる':'話を選んで書き出し'}</button>${mg?'':'<button data-act="nvOutSet">書き出し設定</button>'}<button data-act="settings">設定</button><button class="dupb" data-act="dupWork">複製</button><button data-act="backupWork">この作品をバックアップ</button></div></header>
+app.innerHTML=`<header class="top"><button class="back" data-act="home">‹ 本棚</button><div class="tools"><button class="hl" data-act="selMode">${sel?'選択をやめる':'話を選んで書き出し'}</button>${mg?'':'<button data-act="nvOutSet">書き出し設定</button>'}<button data-act="settings">設定</button><button class="dupb" data-act="dupWork">複製</button><button data-act="backupWork">この作品をバックアップ</button><button class="bear hq" data-act="fhelp" aria-label="作品フォルダの使い方" title="使い方">？</button></div></header>
 <section class="whead" style="--c:${esc(w.color)}"><div class="mini" data-p="${w.pat}" style="${pst(w)}"></div><div><h2>${esc(w.title)}</h2><div class="tags"><i class="md">${MN[w.mode]}</i>${[w.label,...w.genres,w.free].filter(Boolean).map(g=>`<i>${esc(g)}</i>`).join('')}</div><p class="tot">全${w.eps.length}話・合計 <b>${s.t}</b>${s.u}${mg?`・ピック${s.c}p（${pct(s.c,s.t)}%）`:''}</p></div></section>
 
 ${sel?`<div class="selbar"><span style="width:100%;font-size:14px;color:var(--sub)">書き出す話をタップして選んでください</span><button data-act="selAll">${S.size===w.eps.length?'選択解除':'すべて選択'}</button><span>${S.size}話を選択中</span><span class="sp"></span><button data-act="pdf">PDF書き出し</button><button data-act="txt">テキスト保存</button><button data-act="copy">コピー</button></div>`:''}
@@ -378,7 +378,7 @@ P.classList.remove('meas');
 try{window.print()}catch(x){toast('PDF書き出しできませんでした')}}
 
 /* モーダル */
-function modal(h){const m=$('#modal');m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false;const f=m.querySelector('input,button');f&&f.focus()}
+function modal(h){const m=$('#modal');m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false;const f=m.querySelector('input,button');f&&f.focus({preventScroll:true});m.querySelector('.sheet').scrollTop=0}
 function close(){const m=$('#modal');m.hidden=true;m.innerHTML='';tmp=null;bub()}
 function ask(msg,ok,fn){pend=fn;modal(`<h3>${msg}</h3><div class="row"><span class="sp"></span><button data-act="close">キャンセル</button><button class="pri" data-act="ok">${ok}</button></div>`)}
 function settings(w,isNew){tmp={w,isNew,genres:[...w.genres],color:w.color,pat:w.pat||'none',mode:w.mode||'manga'};const labels=[...new Set(D.works.map(x=>x.label).filter(Boolean))];
@@ -395,6 +395,18 @@ modal(`<h3>${isNew?'新しい作品':'作品の設定'}</h3>
 const TR='<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M7 7v4M9 7v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const row=(n,t,c,j)=>`<div class="mr"><b class="mn${c?' p':''}${j?' j':''}">${n}</b><span>${t}</span></div>`;
 const eTile=(t,hl)=>`<span style="border:1.5px solid var(--ink);border-left:4px solid var(--acc);border-radius:3px 6px 6px 3px;padding:3px 5px;font-size:9px;font-weight:900;white-space:nowrap;background:${hl?'var(--yel)':'var(--card)'};color:${hl?'var(--yink)':'var(--ink)'}">${t}</span>`;
+function fhelpHtml(){const sec=(h,mk,t)=>`<section><div class="mk">${mk}</div><div><h4>${h}</h4><p>${t}</p></div></section>`;let n=0;const S=(h,mk,t)=>sec(`${++n}. ${h}`,mk,t);
+const fl=(c)=>`<div style="display:flex;gap:3px;justify-content:center;align-items:center;padding:4px 0;flex-wrap:wrap">${c}</div>`,pill=(t,st)=>`<span style="border:1.5px solid var(--ink);border-radius:99px;padding:1px 8px;font-size:9px;font-weight:900;white-space:nowrap;${st||''}">${t}</span>`,
+gray=t=>`<span style="border:1.5px solid var(--line);border-left:4px solid var(--line);border-radius:3px 6px 6px 3px;padding:3px 5px;font-size:9px;font-weight:900;white-space:nowrap;color:var(--sub);opacity:.7">${t}</span>`;
+return`<h3>作品フォルダの使い方</h3><div class="hp">`
++S('話を追加する',fl(eTile('第1話')+eTile('第2話')+`<span style="border:1.5px dashed var(--sub);border-radius:6px;padding:3px 5px;font-size:9px;color:var(--sub);white-space:nowrap">＋ 話を追加</span>`),'いちばん最後の<b>「＋ 話を追加」</b>で新しい話が増えます。<b>「＋ かきおろしを追加」</b>は番号のつかない話です。表紙をタップすると、その話を書く画面が開きます。')
++S('話の順番を入れかえる',fl(eTile('第3話',1)+'<b style="font-size:11px">→</b>'+eTile('第1話')+eTile('第2話')),'表紙を<b>つかんでドラッグ</b>すると、話の順番を入れかえられます（スマホは<b>長押し</b>してから動かします）。話数は自動でふり直され、直後の「元に戻す」で戻せます。')
++S('ページ数・文字数の小計',fl(pill('5話ごと','background:var(--ink);color:var(--card)')+pill('6話ごと')+pill('自由')),'<b>5話ごと・6話ごと・好きな話数ごと</b>に区切って、ページ数（小説・台本は文字数）の小計を出せます。単行本1冊分の目安に。')
++S('作業済みにする',fl(gray('第1話')+gray('第2話')+eTile('第3話',1))+`<div style="text-align:center;font-size:9px;font-weight:900">第[1]話～第[2]話を ${pill('作業済みにする')}</div>`,'ほかのアプリで書き終えた話は、小計の右の欄で<b>「作業済み」</b>にできます。グレーの表紙でならび、続きの話から書きはじめられます。グレーの表紙をタップすると解除できます。')
++S('話を選んで書き出す',fl(eTile('第1話',1)+eTile('第2話',1)+eTile('第3話'))+`<div style="text-align:center">${pill('PDF')} ${pill('テキスト')} ${pill('コピー')}</div>`,'<b>「話を選んで書き出し」</b>を押して表紙をタップで選ぶと、何話分でもまとめて<b>PDF・テキスト・コピー</b>できます。作業済みの話は書き出しに入りません。')
++S('作品を複製する',fl(`<span style="background:var(--acc);border:1.5px solid var(--ink);border-radius:3px;width:16px;height:22px;display:inline-block"></span><b style="font-size:11px">→</b><span style="background:var(--acc);border:1.5px solid var(--ink);border-radius:3px;width:16px;height:22px;display:inline-block"></span><span style="background:var(--acc);border:1.5px solid var(--ink);border-radius:3px;width:16px;height:22px;display:inline-block"></span>`)+`<div style="text-align:center">${pill('複製','border-style:dashed;color:var(--acc);border-color:var(--acc)')}</div>`,'<b>「複製」を2回押す</b>と、作品をまるごとコピーして本棚に増やせます。コピーは<b>別の作品</b>なので、片方を直してももう片方は変わりません。')
++S('作品の設定・バックアップ',fl(pill('設定')+pill('この作品をバックアップ')),'<b>「設定」</b>で作品名・レーベル・ジャンル・表紙の色・<b>漫画／小説／台本</b>の切り替えができます。<b>「この作品をバックアップ」</b>で、この作品だけをファイルに保存できます。')
++`</div><div class="row"><span class="sp"></span><button class="pri" data-act="close">閉じる</button></div>`}
 function helpHtml(){const sec=(h,mk,t)=>`<section><div class="mk">${mk}</div><div><h4>${h}</h4><p>${t}</p></div></section>`;
 let n=0;const sec2=(h,mk,t)=>sec(`${++n}. ${h}`,mk,t);
 return`<h3>使い方</h3><div class="hp">`
@@ -421,6 +433,7 @@ modal(`<h3>アカウント</h3><label class="f">作家名<input id="p_name" valu
 <h3 style="margin-top:20px">ログインと同期</h3><ul class="syi"><li>作品と設定は、ログインした人それぞれのGoogleドライブに自動で保存されます。</li><li>文字だけのデータなので、ドライブの容量はほとんど使いません。</li><li>保存は、入力が止まって約30秒後・話を移動したとき・画面を閉じたときに行います。ほかの端末に反映されるまで少し時間がかかります。</li><li>Googleアカウントで同期していても、念のため、ときどき「全体バックアップ」でファイルに残しておくと安心です。</li><li>入力した内容が、アプリの開発者に送られることはありません。</li><li><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>・<a href="terms.html" target="_blank" rel="noopener">利用規約</a></li></ul>${sy}<p class="hint">この端末での保存の保護：${PST?'有効（ブラウザが自動で消さないよう設定済み）':'未設定（ふだんは問題ありません。念のためバックアップかGoogleログインがおすすめです）'}。iPhoneは、Safariの共有ボタンから「ホーム画面に追加」して使うと、作品が自動で消えにくくなります。</p>
 <div class="row"><span class="sp"></span><button data-act="close">閉じる</button><button class="pri" data-act="saveProf">保存</button></div>`)},
 help:()=>modal(helpHtml()),
+fhelp:()=>modal(fhelpHtml()),
 pfont:b=>{b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b))},
 saveProf:()=>{const fb2=document.querySelector('#p_font .chip.on'),cb=document.querySelector('#p_cols .chip.on');D.profile={...(D.profile||{}),name:$('#p_name').value.trim(),pdfFont:fb2?fb2.dataset.k:'H',pdfCols:cb&&cb.dataset.k==='1'?1:2};save(true);close();toast('保存しました')},
 login:()=>{const k=document.getElementById('keep');if(k)KEEP=k.checked;close();login()},
