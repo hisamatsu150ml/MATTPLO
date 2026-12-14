@@ -239,7 +239,7 @@ let groups='';chunks.forEach((c,ci)=>{const gs=sumW(w,c.eps),last=ci===chunks.le
 const ttl=(c.n?(c.a===c.b?`第${c.a}話`:`第${c.a}–${c.b}話`):'')+(spn.length?(c.n?'＋':'')+spn.join('・'):'');
 groups+=`<section class="grp">${c.eps.length?`<h3>${ttl}<small>${gs.t}${gs.u}${mg?`・ピック${gs.c}p（${pct(gs.c,gs.t)}%）`:''}</small></h3>`:''}<div class="grid">${c.eps.map(e=>{const es=sumW(w,[e]);return`<div><button class="ep${e.ara?' ar':e.kaki?' kk':''}${e.done?' dn':''}${S.has(e.id)?' on':''}" style="--c:${esc(w.color)}" data-act="openEp" data-id="${e.id}"><span class="no">${epLb(w,e)}</span><span class="sb">${e.done?'作業済み':esc(e.sub)}</span>${sel&&!e.done?'<span class="ck"></span>':''}</button><div class="epm">${e.done?'—':`${es.t}${es.u}${mg?` <em>${pct(es.c,es.t)}%</em>`:''}`}</div></div>`}).join('')}${last&&!sel?'<div><button class="addep" data-act="addEp">＋ 話を追加</button></div><div><button class="addep" data-act="addKaki">＋ かきおろしを追加</button></div>':''}</div></section>`});
 
-app.innerHTML=`<header class="top"><button class="back" data-act="home">‹ 本棚</button><div class="tools"><button class="hl" data-act="selMode">${sel?'選択をやめる':'話を選んで書き出し'}</button>${mg?'':'<button data-act="nvOutSet">書き出し設定</button>'}<button data-act="settings">設定</button><button data-act="backupWork">この作品をバックアップ</button></div></header>
+app.innerHTML=`<header class="top"><button class="back" data-act="home">‹ 本棚</button><div class="tools"><button class="hl" data-act="selMode">${sel?'選択をやめる':'話を選んで書き出し'}</button>${mg?'':'<button data-act="nvOutSet">書き出し設定</button>'}<button data-act="settings">設定</button><button data-act="dupWork">複製</button><button data-act="backupWork">この作品をバックアップ</button></div></header>
 <section class="whead" style="--c:${esc(w.color)}"><div class="mini" data-p="${w.pat}" style="${pst(w)}"></div><div><h2>${esc(w.title)}</h2><div class="tags"><i class="md">${MN[w.mode]}</i>${[w.label,...w.genres,w.free].filter(Boolean).map(g=>`<i>${esc(g)}</i>`).join('')}</div><p class="tot">全${w.eps.length}話・合計 <b>${s.t}</b>${s.u}${mg?`・ピック${s.c}p（${pct(s.c,s.t)}%）`:''}</p></div></section>
 
 ${sel?`<div class="selbar"><span style="width:100%;font-size:14px;color:var(--sub)">書き出す話をタップして選んでください</span><button data-act="selAll">${S.size===w.eps.length?'選択解除':'すべて選択'}</button><span>${S.size}話を選択中</span><span class="sp"></span><button data-act="pdf">PDF書き出し</button><button data-act="txt">テキスト保存</button><button data-act="copy">コピー</button></div>`:''}
@@ -264,7 +264,7 @@ function split(i,pos){const ps=cur.e.pages,p=ps[i];const b=p.t.slice(pos).replac
 const TYPED=new WeakSet();let SEL=new Set(),UNDO=null,undoT;
 function snap(){return cur.e.pages.map(p=>({...p}))}
 function showUndo(msg,before){UNDO={e:cur.e,pages:before};$('#undoMsg').textContent=msg;$('#undo').hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{$('#undo').hidden=true},9000)}
-function epSnap(w){const eps=w.eps.slice();return{w,eps,at:cur.e,pg:new Map(eps.map(e=>[e,e.pages.map(p=>({...p}))])),sub:new Map(eps.map(e=>[e,e.sub]))}}
+function epSnap(w){const eps=w.eps.slice();return{w,eps,at:cur.e,pg:new Map(eps.map(e=>[e,{pages:e.pages.map(p=>({...p})),sc:e.sc.map(b=>({...b})),nv:e.nv,sub:e.sub}]))}}
 function epUndo(snap,msg){UNDO={snap};$('#undoMsg').textContent=msg;$('#undo').hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{$('#undo').hidden=true},9000)}
 function hideUndo(){$('#undo').hidden=true;clearTimeout(undoT)}
 /* 並べ替え・削除後の見開き：偶数ページ分なら同じ2ページが隣り合う偶数位置のものだけ残し、奇数ページ分なら影響位置以降を解除 */
@@ -429,7 +429,7 @@ bear:b=>{const u=b.nextElementSibling;u.hidden=!u.hidden;b.setAttribute('aria-ex
 trash:b=>{delPages(targetSet(+b.dataset.i))},
 selDel:()=>{const l=[...SEL];if(l.length)delPages(l)},
 selClear,
-undo:()=>{if(!UNDO)return;const u=UNDO;UNDO=null;hideUndo();if(u.snap){const w=u.snap.w;w.eps=u.snap.eps;u.snap.pg.forEach((ps,e)=>{e.pages=ps;e.sub=u.snap.sub.get(e)});save(true);toast('元に戻しました');go(`e-${w.id}-${u.snap.at.id}`);return}if(u.eps){if(cur.w===u.w&&!cur.e&&u.w.eps.length===u.eps.length&&u.eps.every(x=>u.w.eps.includes(x))){u.w.eps=u.eps;save(true);route();toast('元に戻しました')}return}if(cur.e!==u.e)return;u.e.pages=u.pages;SEL.clear();save();pages();toast('元に戻しました')},
+undo:()=>{if(!UNDO)return;const u=UNDO;UNDO=null;hideUndo();if(u.snap){const w=u.snap.w;w.eps=u.snap.eps;u.snap.pg.forEach((v,e)=>Object.assign(e,v));save(true);toast('元に戻しました');go(`e-${w.id}-${u.snap.at.id}`);return}if(u.eps){if(cur.w===u.w&&!cur.e&&u.w.eps.length===u.eps.length&&u.eps.every(x=>u.w.eps.includes(x))){u.w.eps=u.eps;save(true);route();toast('元に戻しました')}return}if(cur.e!==u.e)return;u.e.pages=u.pages;SEL.clear();save();pages();toast('元に戻しました')},
 home:()=>go('shelf'),
 openWork:b=>go('w-'+b.dataset.id),
 newWork:()=>settings(newWork(''),true),
@@ -472,16 +472,24 @@ modal(`<h3>P${i}とP${i+1}の区切り</h3><div class="stack">${isOn?`<button da
 spOn:b=>{const ps=cur.e.pages,i=+b.dataset.i;ps[i].s=true;ps[i].sp=ps[i-1].pid;save();close();pages()},
 spOff:b=>{const q=cur.e.pages[+b.dataset.i];q.s=false;q.sp='';save();close();pages()},
 unsep:b=>{close();merge(+b.dataset.i)},
-splitEp:()=>{const {w,e}=cur,t=lastTa&&document.contains(lastTa)?lastTa:null;if(!t)return toast('次の話にしたい場所をタップしてから押してください');
-const i=+t.dataset.i,pos=t.selectionStart,ps=e.pages,p=ps[i],head=p.t.slice(0,pos).replace(/\n+$/,''),tail=p.t.slice(pos).replace(/^\n+/,'');
-if(!tail.trim()&&!ps.slice(i+1).some(x=>x.t.trim()))return toast('ここから先に文章がありません');const snap=epSnap(w);
-const keep=ps.slice(0,i),move=ps.slice(i+1);if(head){p.t=head;keep.push(p);if(tail||!move.length)move.unshift(NP(tail))}else{p.t=tail;move.unshift(p)}if(!keep.length)keep.push(NP(''));
-move[0].s=false;move[0].sp='';const ne=newEp();ne.kaki=e.kaki;ne.ara=e.ara;ne.pages=move;e.pages=keep;w.eps.splice(w.eps.indexOf(e)+1,0,ne);save(true);route();
-epUndo(snap,`ここから先を${epLb(w,ne)}にしました`)},
+splitEp:()=>{const {w,e}=cur,m=w.mode,ne=newEp(),TAP='次の話にしたい場所をタップしてから押してください',NO='ここから先に文章がありません';ne.kaki=e.kaki;ne.ara=e.ara;let snap;
+const cutT=(x,pos)=>[x.slice(0,pos).replace(/\n+$/,''),x.slice(pos).replace(/^\n+/,'')];
+if(m==='novel'){const t=$('#nvt');if(!t)return;const [h,tl]=cutT(t.value,t.selectionStart);if(!tl.trim())return toast(NO);snap=epSnap(w);e.nv=h;t.value=h;ne.nv=nvNorm(tl,w.nv.vert)}
+else if(m==='script'){const t=lastSc&&document.contains(lastSc)?lastSc:null;if(!t)return toast(TAP);const i=+t.dataset.i,b=e.sc[i];if(!b)return;const [h,tl]=cutT(b.t,t.selectionStart),keep=e.sc.slice(0,i),move=e.sc.slice(i+1);
+if(!tl.trim()&&!move.some(x=>x.t.trim()))return toast(NO);snap=epSnap(w);if(h){b.t=h;keep.push(b);if(tl)move.unshift({...b,t:tl})}else{b.t=tl;move.unshift(b)}if(!keep.length)keep.push(BK('h'));e.sc=keep;ne.sc=move}
+else{const t=lastTa&&document.contains(lastTa)?lastTa:null;if(!t)return toast(TAP);const i=+t.dataset.i,ps=e.pages,p=ps[i],[h,tl]=cutT(p.t,t.selectionStart),keep=ps.slice(0,i),move=ps.slice(i+1);
+if(!tl.trim()&&!move.some(x=>x.t.trim()))return toast(NO);snap=epSnap(w);if(h){p.t=h;keep.push(p);if(tl||!move.length)move.unshift(NP(tl))}else{p.t=tl;move.unshift(p)}if(!keep.length)keep.push(NP(''));
+move[0].s=false;move[0].sp='';e.pages=keep;ne.pages=move}
+w.eps.splice(w.eps.indexOf(e)+1,0,ne);save(true);route();epUndo(snap,`ここから先を${epLb(w,ne)}にしました`)},
 mergeEp:()=>{const {w,e}=cur,k=w.eps.indexOf(e),pv=w.eps[k-1];if(!pv)return;if(pv.done)return toast(`${epLb(w,pv)}は作業済みなので結合できません`);
-ask(`${epLb(w,e)}を${epLb(w,pv)}のうしろにつなげて、1つの話にしますか？`,'結合する',()=>{const snap=epSnap(w),n=pv.pages.length,empty=x=>!x.t.trim();if(pv.pages.length===1&&empty(pv.pages[0]))pv.pages=[];
-const add=e.pages.filter((x,j)=>!(e.pages.length>1&&j===e.pages.length-1&&empty(x)));if(add[0]){add[0].s=false;add[0].sp=''}pv.pages=pv.pages.concat(add);if(!pv.pages.length)pv.pages=[NP('')];if(!pv.sub)pv.sub=e.sub;
-w.eps.splice(k,1);save(true);const show=()=>epUndo(snap,`${epLb(w,pv)}に結合しました`);addEventListener('hashchange',show,{once:true});location.hash=`e-${w.id}-${pv.id}`})},
+ask(`${epLb(w,e)}を${epLb(w,pv)}のうしろにつなげて、1つの話にしますか？`,'結合する',()=>{const snap=epSnap(w),m=w.mode;
+if(m==='novel')pv.nv=[pv.nv.replace(/\n+$/,''),e.nv.replace(/^\n+/,'')].filter(x=>x.trim()).join('\n');
+else if(m==='script'){const emp=x=>!x.t.trim()&&!x.n.trim();pv.sc=(pv.sc.length===1&&emp(pv.sc[0])?[]:pv.sc).concat(e.sc.filter(x=>!emp(x)));if(!pv.sc.length)pv.sc=[BK('h')]}
+else{const empty=x=>!x.t.trim();if(pv.pages.length===1&&empty(pv.pages[0]))pv.pages=[];const add=e.pages.filter((x,j)=>!(e.pages.length>1&&j===e.pages.length-1&&empty(x)));if(add[0]){add[0].s=false;add[0].sp=''}pv.pages=pv.pages.concat(add);if(!pv.pages.length)pv.pages=[NP('')]}
+if(!pv.sub)pv.sub=e.sub;w.eps.splice(k,1);save(true);const show=()=>epUndo(snap,`${epLb(w,pv)}に結合しました`);addEventListener('hashchange',show,{once:true});location.hash=`e-${w.id}-${pv.id}`})},
+dupWork:()=>{const w=cur.w,c=JSON.parse(JSON.stringify(w));c.id=uid();delete c.sample;delete c.upd;c.title=w.title.replace(/（サンプル）$/,'')+'（コピー）';c.at=Date.now();
+c.eps.forEach(e=>{e.id=uid();const mp=new Map();e.pages.forEach(p=>{const n=uid();mp.set(p.pid,n);p.pid=n});e.pages.forEach(p=>{if(p.sp)p.sp=mp.get(p.sp)||''})});
+norm(c);D.works.splice(D.works.indexOf(w)+1,0,c);save(true);go('shelf');setTimeout(()=>toast(`「${c.title}」を本棚に追加しました`),50)},
 cut:()=>{if(cut._drag){cut._drag=false;return}const t=lastTa&&document.contains(lastTa)?lastTa:null;if(t)split(+t.dataset.i,t.selectionStart);else{cur.e.pages.push(NP(''));save();pages([cur.e.pages.length-1,0])}}
 };
 document.addEventListener('click',ev=>{if(!ev.target.closest('.bw'))document.querySelectorAll('.bubble').forEach(b=>{b.hidden=true;b.previousElementSibling.setAttribute('aria-expanded','false')});const b=ev.target.closest('[data-act]');if(b&&!b.disabled){A[b.dataset.act]&&A[b.dataset.act](b,ev);return}if(ev.target.id==='modal')close()});
@@ -577,7 +585,7 @@ function nvDone(t){cur.e.nv=t.value;nvFit();nvStat();save()}
 function editorN(w,e){cur={w,e};SEL.clear();hideUndo();UNDO=null;selUI();const n=epLb(w,e),v=w.nv.vert;document.title=`${n} | ${w.title}`;e.nv=nvNorm(e.nv,v);
 app.innerHTML=`<header class="top"><button class="back" data-act="openWork" data-id="${w.id}">‹ ${esc(w.title)}</button><div class="tools one"><button class="hl" data-act="epOut">この話を書き出し</button><button data-act="delEp">この話を削除</button><button class="bear aa" data-act="nvSet" aria-label="表示設定" title="縦書き・横書き／フォント">Aa</button></div></header>
 <div class="ehead"><span class="epno${e.ara?' ar':e.kaki?' kk':''}">${n}</span><input id="sub" placeholder="サブタイトル" value="${esc(e.sub)}"><button class="eset" data-act="epSet">話の設定</button></div>
-${synBar('novel')}<div class="nvstat" id="nvst"></div><textarea id="nvt" class="${v?'v ':''}f${w.nv.font}" spellcheck="false" placeholder="ここに本文を書く…"></textarea><button id="rubybtn" data-act="ruby" hidden>選んだ文字にルビをふる</button>`;
+${synBar('novel')}<div class="nvrow"><div class="nvstat" id="nvst"></div><span class="eptools">${w.eps.indexOf(e)>0?'<button class="mgb" data-act="mergeEp">前の話と結合</button>':''}<button class="nxb" data-act="splitEp">→ ここから次の話</button></span></div><textarea id="nvt" class="${v?'v ':''}f${w.nv.font}" spellcheck="false" placeholder="ここに本文を書く…"></textarea><button id="rubybtn" data-act="ruby" hidden>選んだ文字にルビをふる</button>`;
 const t=$('#nvt');t.value=e.nv;nvFit();nvStat();const rb=$('#rubybtn');rb.addEventListener('pointerdown',ev=>ev.preventDefault());rb.addEventListener('mousedown',ev=>ev.preventDefault())}
 /* 台本 */
 let SCI=0;
@@ -596,7 +604,7 @@ $('#scadd').innerHTML=KINDS.map(([k,n])=>`<button data-act="scAdd" data-k="${k}"
 function editorS(w,e){cur={w,e};SEL.clear();hideUndo();UNDO=null;selUI();const n=epLb(w,e);document.title=`${n} | ${w.title}`;if(!e.sc.length)e.sc=[BK('h')];
 app.innerHTML=`<header class="top"><button class="back" data-act="openWork" data-id="${w.id}">‹ ${esc(w.title)}</button><div class="tools one"><button class="hl" data-act="epOut">この話を書き出し</button><button data-act="delEp">この話を削除</button><button class="bear aa" data-act="svSet" aria-label="表示設定" title="縦書き・横書き／フォント">Aa</button></div></header>
 <div class="ehead"><span class="epno${e.ara?' ar':e.kaki?' kk':''}">${n}</span><input id="sub" placeholder="サブタイトル" value="${esc(e.sub)}"><button class="eset" data-act="epSet">話の設定</button></div>
-${synBar('script')}<div class="nvstat" id="scst"></div><div id="scwrap"></div>`;SCI=0;scMode()}
+${synBar('script')}<div class="nvrow"><div class="nvstat" id="scst"></div><span class="eptools">${w.eps.indexOf(e)>0?'<button class="mgb" data-act="mergeEp">前の話と結合</button>':''}<button class="nxb" data-act="splitEp">→ ここから次の話</button></span></div><div id="scwrap"></div>`;SCI=0;scMode()}
 function scMode(f){const w=cur.w,x=$('#scwrap');if(!x)return;
 x.innerHTML=`<div id="scl" class="${w.sv.vert?'v ':''}f${w.sv.font}"></div><div class="scadd" id="scadd"></div>`;scr(f)}
 /* アクション */
@@ -633,7 +641,8 @@ else if(t.classList.contains('sbta')){cur.e.sc[+t.dataset.i].t=t.value;fitS(t);s
 else if(t.classList.contains('sn')){cur.e.sc[+t.dataset.i].n=t.value;save();if(!ev.isComposing)snAuto(t)}});
 document.addEventListener('compositionend',ev=>{const t=ev.target;if(t.id==='nvt'){nvFix(t,false);nvDone(t)}else if(t.classList&&t.classList.contains('sbta')){cur.e.sc[+t.dataset.i].t=t.value;scAuto(t)}else if(t.classList&&t.classList.contains('sn')){cur.e.sc[+t.dataset.i].n=t.value;snAuto(t)}});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('sk')){cur.e.sc[+t.dataset.i].k=t.value;save();scr({i:+t.dataset.i,f:'t'})}else if(t.classList&&t.classList.contains('sn'))scBar()});
-document.addEventListener('focusin',ev=>{const t=ev.target;if(t.classList&&(t.classList.contains('sbta')||t.classList.contains('sn')))SCI=+t.dataset.i});
+let lastSc=null;document.addEventListener('focusin',ev=>{const t=ev.target;if(t.classList&&(t.classList.contains('sbta')||t.classList.contains('sn')))SCI=+t.dataset.i;if(t.classList&&t.classList.contains('sbta'))lastSc=t});
+document.addEventListener('pointerdown',ev=>{if(ev.target.closest&&ev.target.closest('.eptools button'))ev.preventDefault()});
 document.addEventListener('selectionchange',()=>{const b=$('#rubybtn');if(!b)return;const t=document.activeElement;b.hidden=!(t&&t.id==='nvt'&&t.selectionEnd>t.selectionStart&&!/\n/.test(t.value.slice(t.selectionStart,t.selectionEnd)))});
 function caretLine(t){const cs=getComputedStyle(t),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.6,pt=parseFloat(cs.paddingTop),pb=parseFloat(cs.paddingBottom),bw=parseFloat(cs.borderTopWidth)||0;const m=document.createElement('div');
 m.style.cssText=`position:absolute;visibility:hidden;left:-9999px;top:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:${cs.wordBreak};box-sizing:border-box;width:${t.offsetWidth}px;padding:${cs.padding};border:${bw}px solid transparent;font:${cs.font};letter-spacing:${cs.letterSpacing}`;
