@@ -12,7 +12,7 @@ const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-let D,cur={},F={q:'',label:'',genre:''},sel=false,S=new Set(),selWork=null,tmp=null,pend=null,lastTa=null,saveT;
+let D,cur={},F={q:'',label:'',genre:'',mode:''},sel=false,S=new Set(),selWork=null,tmp=null,pend=null,lastTa=null,saveT;
 function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return null}
 function save(now){clearTimeout(saveT);const f=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};if(now)f();else saveT=setTimeout(f,300);if(typeof gtok!=='undefined'&&gtok)schedPush()}
 addEventListener('pagehide',()=>save(true));
@@ -218,15 +218,16 @@ app.innerHTML=`<header class="top"><h1 class="logo"><b>MATT<span>PLO</span></b><
 ${bkBanner()}${fsum()}
 <main class="shelf" id="list"></main>${updHtml()}`;list()}
 function list(){const q=F.q.trim().toLowerCase();
-const ws=D.works.filter(w=>(!q||[w.title,w.label,w.free,...w.genres].join(' ').toLowerCase().includes(q))&&(!F.label||w.label===F.label)&&(!F.genre||w.genres.includes(F.genre)));
+const ws=D.works.filter(w=>(!q||[w.title,w.label,w.free,MN[w.mode],...w.genres].join(' ').toLowerCase().includes(q))&&(!F.label||w.label===F.label)&&(!F.genre||w.genres.includes(F.genre))&&(!F.mode||w.mode===F.mode));
 $('#list').innerHTML=ws.map(w=>{const s=sumW(w,w.eps);return`<div class="slot"><div class="stand"><button class="book" data-act="openWork" data-id="${w.id}" data-p="${w.pat}" style="${pst(w)}"><span class="bt">${esc(w.title)}</span>${w.label?`<span class="bl">${esc(w.label)}</span>`:''}</button></div><div class="meta">${w.eps.length}話・${s.t}${s.u}${s.u==='p'?`・ピック${pct(s.c,s.t)}%`:''}</div><div class="tags"><i class="md">${MN[w.mode]}</i>${[...w.genres,w.free].filter(Boolean).map(g=>`<i>${esc(g)}</i>`).join('')}</div></div>`}).join('')
 +`<div class="slot"><div class="stand"><button class="book add" data-act="newWork"><b>＋</b>新しい作品</button></div></div>`
 +(ws.length||!D.works.length?'':'<p class="empty" style="grid-column:1/-1">条件に合う作品がありません</p>')}
 
-const fn=()=>[F.q.trim(),F.label,F.genre].filter(Boolean).length;
-const fsum=()=>fn()?`<div class="fbar">${[F.q.trim()&&'「'+esc(F.q.trim())+'」',F.label&&esc(F.label),F.genre&&esc(F.genre)].filter(Boolean).map(x=>`<span class="chip on">${x}</span>`).join('')}<button class="chip" data-act="fclear">条件をクリア</button></div>`:'';
+const fn=()=>[F.q.trim(),F.label,F.genre,F.mode].filter(Boolean).length;
+const fsum=()=>fn()?`<div class="fbar">${[F.q.trim()&&'「'+esc(F.q.trim())+'」',F.mode&&MN[F.mode],F.label&&esc(F.label),F.genre&&esc(F.genre)].filter(Boolean).map(x=>`<span class="chip on">${x}</span>`).join('')}<button class="chip" data-act="fclear">条件をクリア</button></div>`:'';
 function search(){const labels=[...new Set(D.works.map(w=>w.label).filter(Boolean))];
-modal(`<h3>作品を検索</h3><label class="f">キーワード<input id="q" type="search" placeholder="作品名・レーベル・原作など" value="${esc(F.q)}"></label>
+modal(`<h3>作品を検索</h3><label class="f">キーワード<input id="q" type="search" placeholder="作品名・レーベル・漫画/小説/台本など" value="${esc(F.q)}"></label>
+<div class="f">種類<div class="chips">${['','manga','novel','script'].map(m=>`<button class="chip${(F.mode||'')===m?' on':''}" data-act="fm" data-m="${m}">${m?MN[m]:'すべて'}</button>`).join('')}</div></div>
 <label class="f">レーベル<select id="fl"><option value="">すべて</option>${labels.map(l=>`<option value="${esc(l)}"${F.label===l?' selected':''}>${esc(l)}</option>`).join('')}</select></label>
 <div class="f">ジャンル<div class="chips">${['',...GENRES].map(g=>`<button class="chip${F.genre===g?' on':''}" data-act="fg" data-g="${g}">${g||'すべて'}</button>`).join('')}</div></div>
 <div class="row"><button data-act="fclear">クリア</button><span class="sp"></span><button class="pri" data-act="close">結果を見る</button></div>`)}
@@ -434,9 +435,10 @@ home:()=>go('shelf'),
 openWork:b=>go('w-'+b.dataset.id),
 newWork:()=>settings(newWork(''),true),
 settings:()=>settings(cur.w,false),
+fm:b=>{F.mode=b.dataset.m;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));shelf()},
 fg:b=>{F.genre=b.dataset.g;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));shelf()},
 search,
-fclear:()=>{F={q:'',label:'',genre:''};close();shelf()},
+fclear:()=>{F={q:'',label:'',genre:'',mode:''};close();shelf()},
 sg:b=>{const g=b.dataset.g,i=tmp.genres.indexOf(g);i<0?tmp.genres.push(g):tmp.genres.splice(i,1);b.classList.toggle('on')},
 smode:b=>{tmp.mode=b.dataset.k;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b))},
 sp:b=>{tmp.pat=b.dataset.id;document.querySelectorAll('.pats button').forEach(d=>d.classList.toggle('on',d===b))},
