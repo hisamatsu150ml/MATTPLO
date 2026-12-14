@@ -461,13 +461,13 @@ const dblL=l=>l.replace(ER,m=>m.split(MK).join('').length===1?m+'…':m).replace
 function lnFix(l,vert){if(vert){l=l.replace(/[0-9０-９]+/g,m=>m.length===1?(m<'０'?FW(m):m):m.replace(/[０-９]/g,HW));l=l.replace(/[A-Za-z]+/g,m=>m.replace(/[A-Za-z]/g,FW))}
 l=dblL(l);const raw=l.split(MK).join('');if(!raw.trim())return l.includes(MK)?MK:'';
 const b=l.replace(LS,x=>x.includes(MK)?MK:'');return NOIND.test(b.split(MK).join(''))?b:'　'+b}
-function nvNorm(s,vert){return(s||'').split('\n').map(l=>lnFix(l,vert)).join('\n')}
+function nvNorm(s,vert){return rbClean(s||'').split('\n').map(l=>lnFix(l,vert)).join('\n')}
 function nvFix(t,all){const vert=cur.w.nv.vert,s=t.value,pos=t.selectionStart;
 if(all){const n=nvNorm(s.slice(0,pos)+MK+s.slice(pos),vert),q=n.indexOf(MK),v=n.split(MK).join('');if(v!==s){t.value=v;t.setSelectionRange(q,q)}return}
 const a=s.lastIndexOf('\n',pos-1)+1,b0=s.indexOf('\n',pos),b=b0<0?s.length:b0,line=s.slice(a,b),nl=lnFix(line.slice(0,pos-a)+MK+line.slice(pos-a),vert),q=nl.indexOf(MK),v=nl.split(MK).join('');
 if(v!==line){t.value=s.slice(0,a)+v+s.slice(b);t.setSelectionRange(a+q,a+q)}}
 function nvFit(){const t=$('#nvt');if(!t)return;if(cur.w.nv.vert){t.style.height=''}else{t.style.height='auto';t.style.height=Math.max(t.scrollHeight,innerHeight*.6)+'px'}}
-const nvStat=()=>{const x=$('#nvst');if(x)x.innerHTML=esc(cstat(cur.e.nv))+'<br><span style="opacity:.8">ルビ：文字を選ぶとボタンが出ます（｜漢字《かんじ》の形で入ります）</span>'};
+const nvStat=()=>{const x=$('#nvst');if(x)x.innerHTML=esc(cstat(cur.e.nv))+'<br><span style="opacity:.8">ルビ：文字を選ぶとボタンが出ます（漢字《かんじ》の形で入ります）</span>'};
 function nvDone(t){cur.e.nv=t.value;nvFit();nvStat();save()}
 function editorN(w,e){cur={w,e};SEL.clear();hideUndo();UNDO=null;selUI();const n=epLb(w,e),v=w.nv.vert;document.title=`${n} | ${w.title}`;e.nv=nvNorm(e.nv,v);
 app.innerHTML=`<header class="top"><button class="back" data-act="openWork" data-id="${w.id}">‹ ${esc(w.title)}</button><div class="tools one"><button class="hl" data-act="epOut">この話を書き出し</button><button data-act="delEp">この話を削除</button><button class="bear aa" data-act="nvSet" aria-label="表示設定" title="縦書き・横書き／フォント">Aa</button></div></header>
@@ -510,8 +510,8 @@ nvOutSet:()=>{const w=cur.w;
 modal(`<h3>${MN[w.mode]}の書き出し設定</h3>${neHtml(w.mode)}<p class="hint">この設定は${MN[w.mode]}モードの全作品で共通です（アカウント画面の設定と連動します）。</p><p class="hint">PDFのヘッダーには作品名・作家名・通し番号（n/N）が入り、1ページ目には文字数（400字詰め原稿用紙の換算枚数）も入ります。ルビはテキストでは 漢字《かんじ》、PDFでは文字の横に小さく出ます。</p><p class="hint">${DOUJIN}</p><div class="row"><span class="sp"></span><button class="pri" data-act="close">閉じる</button></div>`)},
 ruby:()=>{const t=$('#nvt');if(!t)return;const a=t.selectionStart,b=t.selectionEnd;if(b<=a)return;const sel=t.value.slice(a,b);if(/[《》｜\n]/.test(sel))return toast('その範囲にはルビをふれません');RB={a,b};
 modal(`<h3>ルビをふる</h3><p>「<b>${esc(sel)}</b>」</p><label class="f">ふりがな<input id="rbv" placeholder="ひらがななど" autocomplete="off"></label><div class="row"><span class="sp"></span><button data-act="close">キャンセル</button><button class="pri" data-act="rubyOk">つける</button></div>`);const i=$('#rbv');i.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();A.rubyOk()}})},
-rubyOk:()=>{const v=($('#rbv').value||'').trim().replace(/[《》｜\n]/g,''),t=$('#nvt');close();if(!v||!RB)return;const{a,b}=RB,s=t.value,sel=s.slice(a,b),kj=/^[一-龥々〆ヶ]+$/.test(sel)&&!/[一-龥々〆ヶ]/.test(s[a-1]||'');
-t.value=s.slice(0,a)+(kj?'':'｜')+sel+'《'+v+'》'+s.slice(b);nvDone(t);t.focus()},
+rubyOk:()=>{const v=($('#rbv').value||'').trim().replace(/[《》｜\n]/g,''),t=$('#nvt');close();if(!v||!RB)return;const{a,b}=RB,s=t.value,sel=s.slice(a,b)
+t.value=s.slice(0,a)+sel+'《'+v+'》'+s.slice(b);nvDone(t);t.focus()},
 svSet:()=>{const w=cur.w;modal(`<h3>表示設定</h3><div class="f">書き方向<div class="chips">${[[1,'縦書き'],[0,'横書き']].map(([v,n])=>`<button type="button" class="chip${+w.sv.vert===v?' on':''}" data-act="svv" data-v="${v}">${n}</button>`).join('')}</div></div><div class="f">フォント<div class="chips">${Object.entries(NF).map(([k,[f,n]])=>`<button type="button" class="chip${w.sv.font===k?' on':''}" data-act="svf" data-k="${k}" style="font-family:'${f}'">${n}</button>`).join('')}</div></div><p class="hint">この作品の台本モード全体に同じ設定が使われます。縦書きでは、横の罫線より上に役名、下にセリフやト書きが入ります。種類のボタンをタップすると 柱→ト書き→セリフ→幕間 と切り替わります。PDFの縦横は「書き出し設定」で選べます。</p><div class="row"><span class="sp"></span><button class="pri" data-act="close">閉じる</button></div>`)},
 svv:b=>{cur.w.sv.vert=b.dataset.v==='1';save(true);chipOn(b);scMode()},
 svf:b=>{cur.w.sv.font=b.dataset.k;save(true);chipOn(b);scMode()},
@@ -548,7 +548,7 @@ else if(t.classList.contains('sn')&&ev.key==='Enter'){ev.preventDefault();const 
 navArrow(ev,t)});
 /* 書き出し（小説・台本） */
 const hdr=(w,e,t)=>`${w.title} ${epLb(w,e)}${e.sub?'「'+e.sub+'」':''}\n${cstat(t)}\n\n`;
-const rbClean=t=>t.replace(/(^|[^一-龥々〆ヶ])｜([一-龥々〆ヶ]+)《/g,'$1$2《');
+const rbClean=t=>t.replace(/｜([^｜《》\n]+)《(?=[^《》\n]+》)/g,'$1《');
 const nvTextOut=(w,e)=>{const t=rbClean(nvNorm(e.nv,w.nv.vert));return hdr(w,e,t)+t};
 const scTextOut=(w,e)=>hdr(w,e,scRaw(e.sc))+scText(e.sc);
 let SJM=null;
@@ -561,7 +561,7 @@ const txt=[...new Set(eps.map(e=>w.title+e.sub+(w.mode==='novel'?e.nv:scText(e.s
 let done=false;const go=()=>{if(!done){done=true;nvPdf(eps)}};
 try{Promise.all([document.fonts.load(`400 16px "${f}"`,txt),document.fonts.load(`700 16px "${f}"`,txt)]).then(go,go);setTimeout(go,4000)}catch(x){go()}}
 function units(line,vert){const out=[];const plain=s=>{if(vert){s.split(/((?<!\d)\d{2}(?!\d))/).forEach((p,k)=>{if(k%2)out.push(`<span class="tcy">${p}</span>`);else for(const ch of p)out.push(esc(ch))})}else for(const ch of s)out.push(esc(ch))};
-const re=/｜([^｜《》\n]+)《([^《》\n]+)》|([一-龥々〆ヶ]+)《([^《》\n]+)》/g;let last=0,m;
+const re=/｜([^｜《》\n]+)《([^《》\n]+)》|([一-龥々〆ヶ]+|[ァ-ヴー]+|[ぁ-ゖー]+|[A-Za-zＡ-Ｚａ-ｚ0-9０-９]+)《([^《》\n]+)》/g;let last=0,m;
 while(m=re.exec(line)){plain(line.slice(last,m.index));out.push(`<ruby>${esc(m[1]||m[3])}<rt>${esc(m[2]||m[4])}</rt></ruby>`);last=m.index+m[0].length}plain(line.slice(last));return out}
 function nvPdf(eps){const w=cur.w,P=$('#print'),au=(D.profile&&D.profile.name)||'',nov=w.mode==='novel',vert=NE(w.mode).dir==='v',H=(vert?209:296)*96/25.4,fs=(NE(w.mode).size||10.5)+'pt';pgSize(vert);P.innerHTML='';P.classList.add('meas');
 eps.forEach(e=>{const lb=epLb(w,e),raw=nov?nvNorm(e.nv,vert):scRaw(e.sc),ttl=`${w.title} ${lb}${e.sub?'「'+e.sub+'」':''}`,stat=cstat(raw),pages=[];
