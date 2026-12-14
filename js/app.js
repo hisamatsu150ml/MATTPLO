@@ -214,7 +214,7 @@ return`<footer class="updf"><span>Updated on ${ds}</span><div class="bw upw"><bu
 function shelf(){cur={};document.title='MATTPLO';
 const labels=[...new Set(D.works.map(w=>w.label).filter(Boolean))];
 if(F.label&&!labels.includes(F.label))F.label='';
-app.innerHTML=`<header class="top"><h1 class="logo"><b>MATT<span>PLO</span></b><small>-マップロ-</small></h1><div class="tools one"><button class="hl" data-act="search">検索${fn()?`（${fn()}）`:''}</button><button data-act="backupAll">全体バックアップ</button><button data-act="restore">復元</button></div></header>
+app.innerHTML=`<header class="top"><h1 class="logo"><b>MATT<span>PLO</span></b><small>-マップロ-</small></h1><div class="tools one"><button class="hl" data-act="search">検索${fn()?`（${fn()}）`:''}</button><button data-act="backupAll">全体バックアップ</button><button data-act="restore">復元</button><button class="bear hq" data-act="hhelp" data-k="shelf" aria-label="使い方" title="使い方">？</button></div></header>
 ${bkBanner()}${fsum()}
 <main class="shelf" id="list"></main>${updHtml()}`;list()}
 function list(){const q=F.q.trim().toLowerCase();
@@ -395,9 +395,38 @@ modal(`<h3>${isNew?'新しい作品':'作品の設定'}</h3>
 const TR='<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M7 7v4M9 7v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const row=(n,t,c,j)=>`<div class="mr"><b class="mn${c?' p':''}${j?' j':''}">${n}</b><span>${t}</span></div>`;
 const eTile=(t,hl)=>`<span style="border:1.5px solid var(--ink);border-left:4px solid var(--acc);border-radius:3px 6px 6px 3px;padding:3px 5px;font-size:9px;font-weight:900;white-space:nowrap;background:${hl?'var(--yel)':'var(--card)'};color:${hl?'var(--yink)':'var(--ink)'}">${t}</span>`;
-function fhelpHtml(){const sec=(h,mk,t)=>`<section><div class="mk">${mk}</div><div><h4>${h}</h4><p>${t}</p></div></section>`;let n=0;const S=(h,mk,t)=>sec(`${++n}. ${h}`,mk,t);
-const fl=(c)=>`<div style="display:flex;gap:3px;justify-content:center;align-items:center;padding:4px 0;flex-wrap:wrap">${c}</div>`,pill=(t,st)=>`<span style="border:1.5px solid var(--ink);border-radius:99px;padding:1px 8px;font-size:9px;font-weight:900;white-space:nowrap;${st||''}">${t}</span>`,
-gray=t=>`<span style="border:1.5px solid var(--line);border-left:4px solid var(--line);border-radius:3px 6px 6px 3px;padding:3px 5px;font-size:9px;font-weight:900;white-space:nowrap;color:var(--sub);opacity:.7">${t}</span>`;
+const hsec=(h,mk,t)=>`<section><div class="mk">${mk}</div><div><h4>${h}</h4><p>${t}</p></div></section>`,hfl=c=>`<div style="display:flex;gap:3px;justify-content:center;align-items:center;padding:4px 0;flex-wrap:wrap">${c}</div>`,
+pill=(t,st)=>`<span style="border:1.5px solid var(--ink);border-radius:99px;padding:1px 8px;font-size:9px;font-weight:900;white-space:nowrap;${st||''}">${t}</span>`,PON='background:var(--ink);color:var(--card)',PY='background:var(--yel);color:var(--yink);border-color:var(--yel)',
+gray=t=>`<span style="border:1.5px solid var(--line);border-left:4px solid var(--line);border-radius:3px 6px 6px 3px;padding:3px 5px;font-size:9px;font-weight:900;white-space:nowrap;color:var(--sub);opacity:.7">${t}</span>`,
+hpWrap=(t,items)=>`<h3>${t}</h3><div class="hp">${items.filter(Boolean).map((x,i)=>hsec(`${i+1}. ${x[0]}`,x[1],x[2])).join('')}</div><div class="row"><span class="sp"></span><button class="pri" data-act="close">閉じる</button></div>`,
+EPS=`${hfl(eTile('第1話')+eTile('第2話',1))}<div style="text-align:center">${pill('前の話と結合')} ${pill('→ ここから次の話',PY)}</div>`,
+EPT=w=>`${w}の右端に<b>「ここから次の話」</b>があります。カーソルの位置から先が新しい次の話になり、うしろの話は1つずつ繰り下がります。第2話以降の<b>「前の話と結合」</b>で前の話と1つにまとめられます。直後の「元に戻す」で戻せます。`;
+const TXT=c=>`<div style="font-size:10px;line-height:1.7;text-align:left;background:var(--bg);border-radius:8px;padding:4px 8px">${c}</div>`,KB=(k,c)=>`<b style="display:inline-block;min-width:34px;text-align:center;border-radius:5px;padding:0 3px;margin-right:4px;font-size:8px;${c}">${k}</b>`;
+const HELP={
+novel:()=>hpWrap('小説モードの使い方',[
+['表示を切り替える',hfl(pill('縦書き',PON)+pill('横書き'))+hfl(pill('明朝')+pill('ゴシック')+pill('丸ゴシック')),'右上の<b>「Aa」</b>で、<b>縦書き・横書き</b>と<b>フォント</b>（明朝・ゴシック・丸ゴシック）を切り替えられます。'],
+['自動で整える',TXT('　ミナは走った――。<br>「間に合え……！」'),'段落の頭に<b>全角スペース</b>が入ります（かぎかっこの行はのぞく）。<b>――</b>と<b>……</b>は2つずつにそろい、縦書きでは1桁の数字が全角になります。'],
+['ルビをふる',`<div style="text-align:center;font-size:14px;font-weight:900"><ruby>漢字<rt style="font-size:7px">かんじ</rt></ruby></div><div style="text-align:center">${pill('選んだ文字にルビをふる',PY)}</div>`,'文字を選ぶと<b>「選んだ文字にルビをふる」</b>ボタンが出ます。ふりがなを入れると<b>漢字《かんじ》</b>の形で入り、PDFではルビになります。'],
+['ほかのモードから取り込む',hfl(pill('漫画モードの最新内容を適用')),'同じ作品を漫画・台本モードでも書いているときは、ボタン1つでその本文を取り込めます。'],
+['ここから次の話・前の話と結合',EPS,EPT('文字数の行')],
+['書き出す',hfl(pill('PDF')+pill('テキスト')+pill('コピー')),'<b>「この話を書き出し」</b>でPDF・テキスト・コピー。縦書きはA4横、横書きはA4縦です。作品フォルダの<b>「書き出し設定」</b>で、向き・文字サイズ・文字コード（UTF-8／Shift-JIS）を変えられます。']]),
+script:()=>hpWrap('台本モードの使い方',[
+['ブロックで書く',TXT(KB('柱','background:var(--yel);color:var(--yink)')+'時計塔<br>'+KB('ト書き','border:1px solid var(--line)')+'老人が座る<br>'+KB('セリフ','border:1px solid var(--line)')+'トキ　やあ<br>'+KB('幕間','border:1px solid var(--line)')+'――'),'<b>柱・ト書き・セリフ・幕間</b>のブロックで書きます。下の<b>「＋柱」「＋セリフ」</b>などで追加し、左の種類で切り替えられます。'],
+['セリフは自動で分かれる',TXT('トキ「百年ぶりだな」')+`<div style="text-align:center;font-size:10px">↓</div>`+hfl(pill('トキ',PY)+pill('百年ぶりだな')),'<b>「」『』</b>でくくると、自動でセリフのブロックになり、前の名前が<b>役名</b>になります。一度使った役名は下にボタンで並び、タップでセリフを追加できます。'],
+['ピックをつける',row(1,'時計塔・最上階',0)+row(2,'見せ場のセリフ',1),'ブロック番号を<b>タップ</b>するとピックになり、文字数の行に<b>ピックの割合（％）</b>が出ます。'],
+['表示を切り替える',hfl(pill('縦書き')+pill('横書き',PON)),'右上の<b>「Aa」</b>で縦書き・横書きとフォントを切り替えられます。縦書きのままでも編集できます。'],
+['ほかのモードから取り込む',hfl(pill('小説モードの最新内容を適用')),'同じ作品を漫画・小説モードでも書いているときは、ボタン1つでその本文を取り込めます。'],
+['ここから次の話・前の話と結合',EPS,EPT('文字数の行')],
+['書き出す',hfl(pill('PDF')+pill('テキスト')+pill('コピー')),'<b>「この話を書き出し」</b>で、柱は「◯」、セリフは「役名「…」」の台本の形で書き出せます。']]),
+shelf:()=>hpWrap('本棚の使い方',[
+['新しい作品をつくる',hfl(`<span style="background:var(--acc);border:1.5px solid var(--ink);border-radius:3px;width:18px;height:26px;display:inline-block"></span><span style="border:1.5px dashed var(--sub);border-radius:4px;padding:5px 6px;font-size:9px;color:var(--sub);white-space:nowrap">＋ 新しい作品</span>`),'<b>「＋ 新しい作品」</b>で作品をつくります。作品名・レーベル・ジャンル・表紙の色と、<b>漫画・小説・台本</b>のどれで書くかを決められます。'],
+['作品をひらく',hfl(`<span style="background:var(--acc);border:1.5px solid var(--ink);border-radius:3px;width:18px;height:26px;display:inline-block"></span><b style="font-size:11px">→</b>`+eTile('第1話')+eTile('第2話')),'本棚の<b>表紙をタップ</b>すると作品フォルダがひらき、話ごとに書いていけます。'],
+['作品をさがす',hfl(pill('検索',PY)+pill('漫画')+pill('小説')+pill('台本')),'<b>「検索」</b>で、キーワード・種類（漫画・小説・台本）・レーベル・ジャンルでしぼりこめます。'],
+['バックアップ・復元',hfl(pill('全体バックアップ')+pill('復元')),'<b>「全体バックアップ」</b>で全作品を1つのファイルに保存し、<b>「復元」</b>でそのファイルから戻せます。機種変更のときにも。'],
+['ログイン・同期',hfl(`<span style="width:22px;height:22px;border:1.5px solid var(--ink);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2 15c0-3.5 3-5 6-5s6 1.5 6 5z" fill="currentColor"/></svg></span>`),'右上の<b>人型ボタン</b>から<b>Googleでログイン</b>すると、自分のGoogleドライブにも保存され、スマホとパソコンで同じ作品を使えます。ログインしなくても全部の機能を使えます。作家名やPDFの設定もここから。'],
+['カラーテーマ',hfl(['var(--acc)','var(--yel)','#5b7cfa'].map(c=>`<span style="width:16px;height:16px;border-radius:50%;background:${c};border:1px solid var(--ink);display:inline-block"></span>`).join('')),'右上の<b>丸いボタン</b>で、画面の色（6種類）を変えられます。PDFの色は変わりません。'],
+['画面ごとの「？」',hfl(`<span style="width:22px;height:22px;border:1.5px solid var(--ink);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900">？</span>`),'作品フォルダや書く画面の<b>「？」</b>で、その画面の使い方を見られます。']])};
+function fhelpHtml(){let n=0;const S=(h,mk,t)=>hsec(`${++n}. ${h}`,mk,t),fl=hfl;
 return`<h3>作品フォルダの使い方</h3><div class="hp">`
 +S('話を追加する',fl(eTile('第1話')+eTile('第2話')+`<span style="border:1.5px dashed var(--sub);border-radius:6px;padding:3px 5px;font-size:9px;color:var(--sub);white-space:nowrap">＋ 話を追加</span>`),'いちばん最後の<b>「＋ 話を追加」</b>で新しい話が増えます。<b>「＋ かきおろしを追加」</b>は番号のつかない話です。表紙をタップすると、その話を書く画面が開きます。')
 +S('話の順番を入れかえる',fl(eTile('第3話',1)+'<b style="font-size:11px">→</b>'+eTile('第1話')+eTile('第2話')),'表紙を<b>つかんでドラッグ</b>すると、話の順番を入れかえられます（スマホは<b>長押し</b>してから動かします）。話数は自動でふり直され、直後の「元に戻す」で戻せます。')
@@ -407,7 +436,7 @@ return`<h3>作品フォルダの使い方</h3><div class="hp">`
 +S('作品を複製する',fl(`<span style="background:var(--acc);border:1.5px solid var(--ink);border-radius:3px;width:16px;height:22px;display:inline-block"></span><b style="font-size:11px">→</b><span style="background:var(--acc);border:1.5px solid var(--ink);border-radius:3px;width:16px;height:22px;display:inline-block"></span><span style="background:var(--acc);border:1.5px solid var(--ink);border-radius:3px;width:16px;height:22px;display:inline-block"></span>`)+`<div style="text-align:center">${pill('複製','border-style:dashed;color:var(--acc);border-color:var(--acc)')}</div>`,'<b>「複製」を2回押す</b>と、作品をまるごとコピーして本棚に増やせます。コピーは<b>別の作品</b>なので、片方を直してももう片方は変わりません。')
 +S('作品の設定・バックアップ',fl(pill('設定')+pill('この作品をバックアップ')),'<b>「設定」</b>で作品名・レーベル・ジャンル・表紙の色・<b>漫画／小説／台本</b>の切り替えができます。<b>「この作品をバックアップ」</b>で、この作品だけをファイルに保存できます。')
 +`</div><div class="row"><span class="sp"></span><button class="pri" data-act="close">閉じる</button></div>`}
-function helpHtml(){const sec=(h,mk,t)=>`<section><div class="mk">${mk}</div><div><h4>${h}</h4><p>${t}</p></div></section>`;
+function helpHtml(){const sec=hsec;
 let n=0;const sec2=(h,mk,t)=>sec(`${++n}. ${h}`,mk,t);
 return`<h3>使い方</h3><div class="hp">`
 +sec2('ページを区切る',row(1,'夜の町。屋根の上を走る少女。')+`<div class="ms" style="border-top:2px dashed var(--sub)"><i style="color:var(--sub);border-color:var(--sub)">Enter ×2</i></div>`+row(2,'ミナ「間に合え！」'),'区切りたい場所で、<b>Enterを素早く2回</b>押すと、そこから次のページになります。Shift＋Enterは普通の改行です。「区切る」ボタンでもOK。先にふつうに書きたいときは、「話の設定」の左のスイッチで<b>Enter区切りをOFF</b>にできます。')
@@ -434,6 +463,7 @@ modal(`<h3>アカウント</h3><label class="f">作家名<input id="p_name" valu
 <div class="row"><span class="sp"></span><button data-act="close">閉じる</button><button class="pri" data-act="saveProf">保存</button></div>`)},
 help:()=>modal(helpHtml()),
 fhelp:()=>modal(fhelpHtml()),
+hhelp:b=>modal(HELP[b.dataset.k]()),
 pfont:b=>{b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b))},
 saveProf:()=>{const fb2=document.querySelector('#p_font .chip.on'),cb=document.querySelector('#p_cols .chip.on');D.profile={...(D.profile||{}),name:$('#p_name').value.trim(),pdfFont:fb2?fb2.dataset.k:'H',pdfCols:cb&&cb.dataset.k==='1'?1:2};save(true);close();toast('保存しました')},
 login:()=>{const k=document.getElementById('keep');if(k)KEEP=k.checked;close();login()},
@@ -601,7 +631,7 @@ function nvFit(){const t=$('#nvt');if(!t)return;if(cur.w.nv.vert){t.style.height
 const nvStat=()=>{const x=$('#nvst');if(x)x.innerHTML=esc(cstat(cur.e.nv))+'<br><span style="opacity:.8">ルビ：文字を選ぶとボタンが出ます（漢字《かんじ》の形で入ります）</span>'};
 function nvDone(t){cur.e.nv=t.value;nvFit();nvStat();save()}
 function editorN(w,e){cur={w,e};SEL.clear();hideUndo();UNDO=null;selUI();const n=epLb(w,e),v=w.nv.vert;document.title=`${n} | ${w.title}`;e.nv=nvNorm(e.nv,v);
-app.innerHTML=`<header class="top"><button class="back" data-act="openWork" data-id="${w.id}">‹ ${esc(w.title)}</button><div class="tools one"><button class="hl" data-act="epOut">この話を書き出し</button><button data-act="delEp">この話を削除</button><button class="bear aa" data-act="nvSet" aria-label="表示設定" title="縦書き・横書き／フォント">Aa</button></div></header>
+app.innerHTML=`<header class="top"><button class="back" data-act="openWork" data-id="${w.id}">‹ ${esc(w.title)}</button><div class="tools one"><button class="hl" data-act="epOut">この話を書き出し</button><button data-act="delEp">この話を削除</button><button class="bear aa" data-act="nvSet" aria-label="表示設定" title="縦書き・横書き／フォント">Aa</button><button class="bear hq" data-act="hhelp" data-k="novel" aria-label="使い方" title="使い方">？</button></div></header>
 <div class="ehead"><span class="epno${e.ara?' ar':e.kaki?' kk':''}">${n}</span><input id="sub" placeholder="サブタイトル" value="${esc(e.sub)}"><button class="eset" data-act="epSet">話の設定</button></div>
 ${synBar('novel')}<div class="nvrow"><div class="nvstat" id="nvst"></div><span class="eptools">${w.eps.indexOf(e)>0?'<button class="mgb" data-act="mergeEp">前の話と結合</button>':''}<button class="nxb" data-act="splitEp">→ ここから次の話</button></span></div><textarea id="nvt" class="${v?'v ':''}f${w.nv.font}" spellcheck="false" placeholder="ここに本文を書く…"></textarea><button id="rubybtn" data-act="ruby" hidden>選んだ文字にルビをふる</button>`;
 const t=$('#nvt');t.value=e.nv;nvFit();nvStat();const rb=$('#rubybtn');rb.addEventListener('pointerdown',ev=>ev.preventDefault());rb.addEventListener('mousedown',ev=>ev.preventDefault())}
@@ -620,7 +650,7 @@ if(f){const el=L.querySelector(f.f==='n'?`.sn[data-i="${f.i}"]`:`.sbta[data-i="$
 function scBar(){const e=cur.e,rs=[...new Set(e.sc.filter(b=>b.k==='d'&&b.n.trim()).map(b=>b.n.trim()))];
 $('#scadd').innerHTML=KINDS.map(([k,n])=>`<button data-act="scAdd" data-k="${k}">＋${n}</button>`).join('')+rs.map(r=>`<button class="rl" data-act="scAdd" data-k="d" data-n="${esc(r)}">${esc(r)}</button>`).join('')+`<datalist id="roles">${rs.map(r=>`<option value="${esc(r)}">`).join('')}</datalist>`}
 function editorS(w,e){cur={w,e};SEL.clear();hideUndo();UNDO=null;selUI();const n=epLb(w,e);document.title=`${n} | ${w.title}`;if(!e.sc.length)e.sc=[BK('h')];
-app.innerHTML=`<header class="top"><button class="back" data-act="openWork" data-id="${w.id}">‹ ${esc(w.title)}</button><div class="tools one"><button class="hl" data-act="epOut">この話を書き出し</button><button data-act="delEp">この話を削除</button><button class="bear aa" data-act="svSet" aria-label="表示設定" title="縦書き・横書き／フォント">Aa</button></div></header>
+app.innerHTML=`<header class="top"><button class="back" data-act="openWork" data-id="${w.id}">‹ ${esc(w.title)}</button><div class="tools one"><button class="hl" data-act="epOut">この話を書き出し</button><button data-act="delEp">この話を削除</button><button class="bear aa" data-act="svSet" aria-label="表示設定" title="縦書き・横書き／フォント">Aa</button><button class="bear hq" data-act="hhelp" data-k="script" aria-label="使い方" title="使い方">？</button></div></header>
 <div class="ehead"><span class="epno${e.ara?' ar':e.kaki?' kk':''}">${n}</span><input id="sub" placeholder="サブタイトル" value="${esc(e.sub)}"><button class="eset" data-act="epSet">話の設定</button></div>
 ${synBar('script')}<div class="nvrow"><div class="nvstat" id="scst"></div><span class="eptools">${w.eps.indexOf(e)>0?'<button class="mgb" data-act="mergeEp">前の話と結合</button>':''}<button class="nxb" data-act="splitEp">→ ここから次の話</button></span></div><div id="scwrap"></div>`;SCI=0;scMode()}
 function scMode(f){const w=cur.w,x=$('#scwrap');if(!x)return;
