@@ -25,12 +25,105 @@ const epNo=(w,e)=>unn(e)?0:w.eps.filter(x=>!unn(x)).indexOf(e)+1;
 const epLb=(w,e)=>e.ara?'あらすじ':e.kaki?'かきおろし':`第${epNo(w,e)}話`;
 const newWork=t=>({id:uid(),title:t,label:'',genres:[],free:'',color:COLORS[D.works.length%COLORS.length],unit:5,pat:'none',mode:'manga',nv:{vert:true,font:'M'},ne:{enc:'utf8',dir:'v',size:10.5},eps:[],at:Date.now()});
 function norm(w){w.id=String(w.id||uid()).replace(/[^a-z0-9]/gi,'').toLowerCase()||uid();w.title=w.title||'無題の作品';w.label=w.label||'';w.genres=Array.isArray(w.genres)?w.genres:[];w.free=w.free||'';w.color=w.color||COLORS[0];w.pat=PATS.some(p=>p[0]===w.pat)?w.pat:'none';w.unit=Math.max(1,Math.min(99,parseInt(w.unit)||5));w.mode=['manga','novel','script'].includes(w.mode)?w.mode:'manga';w.nv=Object.assign({vert:true,font:'M'},w.nv||{});w.sv=Object.assign({vert:false,font:'R'},w.sv||{});w.ne=Object.assign({enc:'utf8',dir:'v',size:10.5},w.ne||{});w.eps=(w.eps||[]).map(e=>({kaki:!!e.kaki&&!e.ara,ara:!!e.ara,done:!!e.done,nv:String(e.nv||''),sc:(Array.isArray(e.sc)?e.sc:[]).map(b=>({k:['h','a','d','b'].includes(b.k)?b.k:'a',n:String(b.n||''),t:String(b.t||''),c:!!b.c})),id:String(e.id||uid()).replace(/[^a-z0-9]/gi,'').toLowerCase()||uid(),sub:e.sub||'',pages:(e.pages&&e.pages.length?e.pages:[{t:''}]).map(p=>({t:String(p.t||''),c:!!p.c,s:!!p.s,pid:String(p.pid||uid()),sp:p.sp?String(p.sp):''}))}));w.eps.forEach(e=>e.pages.forEach((p,i)=>{if(p.s&&!p.sp&&i>0)p.sp=e.pages[i-1].pid}));return w}
-function seed(){const w=newWork('星降る町の配達人（サンプル）');w.label='ほしぞらコミックス';w.sample=true;w.genres=['少年','異世界'];
-const P=(t,c,s)=>({t,c:!!c,s:!!s,pid:uid(),sp:''});
-w.eps=[{id:uid(),sub:'はじまりの手紙',pages:[P('夜の町。屋根の上を走る少女・ミナ。\n手には光る手紙。',1),P('ミナ「間に合え……！」\n時計塔の鐘が鳴る。',1),P('見開き：町全体を見下ろす大ゴマ。\n星がいっせいに降ってくる。',0,1),P('ミナ、手紙を窓に差し入れる。\n中から寝ぼけた少年の声。'),P('少年「……誰？」\nミナ、にっと笑って去る。')]},
-{id:uid(),sub:'消えた宛先',pages:[P('翌朝。配達所のカウンター。\n所長「宛先のない手紙が届いた」'),P('ミナ、封筒を光にかざす。\n浮かび上がる星図。'),P('ミナ「これ、空の上の住所だ」')]}];
-D.works.push(w)}
-D=load();if(!D||!Array.isArray(D.works)){D={works:[]};seed();D.works.forEach(norm);save(true)}else D.works.forEach(norm);
+const SMPV=2;
+function seed(at){const G={label:'ほしぞらコミックス',genres:['少年','異世界'],sample:SMPV};
+const SUB=['はじまりの手紙','消えた宛先','時計塔の番人','流れ星の郵便局','空へ届ける'];
+const MG=[
+['夜の町。屋根の上を走る少女・ミナ。\n手には光る手紙。','*ミナ「間に合え……！」\n時計塔の鐘が鳴る。','^*見開き：町全体を見下ろす大ゴマ。\n星がいっせいに降ってくる。','ミナ、手紙を窓に差し入れる。\n中から寝ぼけた少年・レンの声。','レン「……誰？」\nミナ、にっと笑って去る。','翌朝。配達所。\n所長「また夜中に飛び回ってたな」','ミナ「星の手紙は、星が降る夜しか届けられないもん」\n引き：レンの手紙の差出人は「空」。'],
+['翌朝。配達所のカウンター。\n所長「宛先のない手紙が届いた」','ミナ、封筒を光にかざす。\n浮かび上がる星図。','*ミナ「これ、空の上の住所だ」','回想：幼いミナと、星を見上げる母の背中。','そこへレンが配達所に乗り込んでくる。\nレン「昨日の手紙、どういうことだよ！」','レンの手紙を並べると、星図が一つにつながる。','*ミナ・レン「……時計塔？」\n二人、顔を見合わせる。'],
+['時計塔の入口。重い扉。\nレン「本当に入るのか」','らせん階段を上る二人。\n壁一面に古い手紙が貼られている。','*最上階。歯車の間に座る老人・トキ。\nトキ「百年ぶりの客だな」','トキ、星の郵便の昔話をする。\n（星は、届かなかった手紙のかけら）','^見開き：歯車ごしに見える夜空と、無数の光の筋。','トキ「宛先が空なら、流れ星の郵便局へ行け」','*ミナ「行き方は？」\nトキ、黙って大きな鍵を渡す。'],
+['夜。町はずれの丘。\n鍵を空にかざすと、光の階段が伸びる。','*レン「うそだろ……」\nミナ、迷わず一段目を踏む。','^*見開き：雲の上に浮かぶ、星の欠片でできた流れ星の郵便局。','窓口の局員は、顔のない影。\n局員「その手紙は、まだ書き終わっていない」','ミナ「書き終わってない……？」\nレン、封筒の中の白紙に気づく。','*白紙に、うっすらと母の筆跡。\nミナ「……お母さん」'],
+['ミナ、白紙の手紙を胸に抱く。\n局員「続きを書けるのは受取人だけ」','*レン「受取人って……お前だろ」\nミナ、ペンを取る。書きたかった言葉が、文字になって光る。','^*見開き：書き終えた手紙が流れ星になって、町へ降りていく。','朝。配達所。\nいつも通りの忙しいカウンター。','所長「今日の分だ。宛先は……」\nミナ「どこへでも！」','ラスト：屋根の上を走るミナとレン。\n（第一部・完）']];
+const NV=[
+`　星が降る夜にしか、届けられない手紙がある。
+　ミナは屋根から屋根へと跳びながら、胸の前で光る封筒を握りしめた。時計塔の鐘が鳴り終わるまでに、あの窓まで行かなければならない。
+「間に合え……！」
+　最後の屋根を蹴ったとき、町じゅうの空から、星がいっせいにこぼれ落ちた。
+　ミナは窓の隙間に手紙を差し入れる。中から、寝ぼけた声がした。
+「……誰？」
+　答えるかわりに、ミナはにっと笑って夜の中へ消えた。`,
+`　翌朝の配達所は、いつもより静かだった。
+「宛先のない手紙が届いた」
+　所長が差し出した封筒には、切手も住所もない。ミナが窓の光にかざすと、紙の奥に細かな星図が浮かび上がった。
+「これ、空の上の住所だ」
+　そのとき、扉が乱暴に開いた。昨夜の少年――レンが、くしゃくしゃの封筒を握って立っている。
+「昨日の手紙、どういうことだよ！」
+　二枚の封筒を並べると、星図は一本の線でつながった。その先にあるのは、町の真ん中にそびえる時計塔だった。`,
+`　時計塔の扉は、思っていたよりずっと重かった。
+　らせん階段の壁には、色あせた手紙が何枚も貼られている。どれも宛先が書かれていない。
+　最上階では、歯車の隙間に小さな老人が座っていた。
+「百年ぶりの客だな。わしはトキ。塔の番人だ」
+　トキは古い煙管《きせる》をくわえ、ゆっくりと話しはじめた。降ってくる星は、届かなかった手紙のかけらなのだと。
+「宛先が空なら、流れ星の郵便局へ行け」
+　そう言って、トキは錆びた大きな鍵をミナの手にのせた。`,
+`　町はずれの丘で鍵を空にかざすと、光の階段がまっすぐ雲の上まで伸びた。
+「うそだろ……」
+　レンがつぶやくより先に、ミナは一段目を踏んでいた。
+　雲の上には、星の欠片《かけら》を積み上げたような建物が浮かんでいた。窓口に立つ局員には、顔がない。
+「その手紙は、まだ書き終わっていない」
+　レンが封を切ると、中の便箋は白紙だった。けれど光にかざすと、うっすらと文字の跡が見える。
+「……お母さん」
+　ミナの声が、夜風にほどけた。`,
+`「続きを書けるのは、受取人だけです」
+　局員の言葉に、レンがミナの背中を押した。
+「受取人って……お前だろ」
+　ミナはペンを握った。言えなかったこと、聞きたかったこと。書くたびに、文字は小さな光になって紙の上で揺れた。
+　書き終えた手紙は、ひとすじの流れ星になって町へ降りていった。
+　翌朝、配達所はいつも通りに忙しかった。
+「今日の分だ。宛先は――」
+「どこへでも！」
+　屋根の上を、二つの影が駆けていく。`];
+const SC=[
+`◯夜・星降る町の屋根の上
+屋根から屋根へ跳ぶミナ。胸に光る封筒。
+ミナ「間に合え……！」
+時計塔の鐘が鳴り、星がいっせいに降る。
+◯レンの部屋・窓辺
+窓の隙間から差し込まれる手紙。
+レン「……誰？」
+ミナ、笑って夜の中へ消える。`,
+`◯配達所・朝
+所長「宛先のない手紙が届いた」
+ミナ、封筒を光にかざす。星図が浮かぶ。
+ミナ「これ、空の上の住所だ」
+扉が開き、レンが飛び込んでくる。
+レン「昨日の手紙、どういうことだよ！」
+二枚の星図が一本の線でつながる。
+ミナ「時計塔……」`,
+`◯時計塔・らせん階段
+壁一面に、宛先のない古い手紙。
+レン「本当に入るのか」
+ミナ「ここまで来て帰るの？」
+◯時計塔・最上階
+歯車の間に座る老人・トキ。
+トキ「百年ぶりの客だな」
+トキ「宛先が空なら、流れ星の郵便局へ行け」
+トキ、大きな鍵をミナに渡す。
+――幕間：降ってくる星は、届かなかった手紙のかけら――`,
+`◯町はずれの丘・夜
+鍵を空にかざすと、光の階段が伸びる。
+レン「うそだろ……」
+◯流れ星の郵便局・窓口
+顔のない局員が二人を迎える。
+局員「その手紙は、まだ書き終わっていない」
+レン、封筒を開ける。中は白紙。
+ミナ「……お母さん」`,
+`◯流れ星の郵便局・窓口（続き）
+局員「続きを書けるのは、受取人だけです」
+レン「受取人って……お前だろ」
+ミナ、ペンを取り、手紙を書く。
+書き終えた手紙が流れ星になって町へ降りていく。
+◯配達所・朝
+所長「今日の分だ。宛先は――」
+ミナ「どこへでも！」
+屋根の上を駆けていくミナとレン。`];
+const scp=t=>t.split('\n').map(l=>{let m;if(l[0]==='◯')return{k:'h',n:'',t:l.slice(1)};if(m=l.match(/^――幕間：(.*)――$/))return{k:'b',n:'',t:m[1]};if(m=l.match(/^([^「]{1,6})「(.*)」$/))return{k:'d',n:m[1],t:m[2]};return{k:'a',n:'',t:l}});
+const mk=(t,mode,f)=>{const w=Object.assign(newWork(t),G,{mode});w.genres=G.genres.slice();w.eps=SUB.map((sub,i)=>Object.assign({id:uid(),sub,pages:[{t:''}]},f(i)));return w};
+const ws=[mk('星降る町の配達人（サンプル）','manga',i=>({pages:MG[i].map(t=>{const c=/^\^?\*/.test(t),s=t[0]==='^';return{t:t.replace(/^\^?\*?/,''),c,s,pid:uid(),sp:''}})})),
+mk('星降る町の配達人 小説版（サンプル）','novel',i=>({nv:NV[i]})),mk('星降る町の配達人 台本版（サンプル）','script',i=>({sc:scp(SC[i])}))];
+ws[1].color=COLORS[3%COLORS.length];ws[2].color=COLORS[5%COLORS.length];
+D.works.splice(at==null?D.works.length:at,0,...ws)}
+D=load();if(!D||!Array.isArray(D.works)){D={works:[]};seed();D.works.forEach(norm);save(true)}else{const k=D.works.findIndex(w=>w.sample&&w.sample!==SMPV);if(k>=0){D.works=D.works.filter(w=>!w.sample||w.sample===SMPV);seed(k);D.works.forEach(norm);save(true)}else D.works.forEach(norm)}
 const THEMES=[["pop", "シャーロット"], ["night", "ソフィア"], ["mono", "グレイス"], ["retro", "ナタリー"], ["khaki", "オリビア"], ["rogo", "ロウゴ"]];
 function setTheme(id){if(id==='pop'||!THEMES.some(t=>t[0]===id))delete document.documentElement.dataset.c;else document.documentElement.dataset.c=id;try{localStorage.setItem(KEY+'-theme',id)}catch(x){}}
 try{setTheme(localStorage.getItem(KEY+'-theme')||'pop')}catch(x){}
@@ -159,7 +252,7 @@ function editorM(w,e){cur={w,e};SEL.clear();hideUndo();UNDO=null;selUI();const n
 app.innerHTML=`<header class="top"><button class="back" data-act="openWork" data-id="${w.id}">‹ ${esc(w.title)}</button><div class="tools one"><button class="hl" data-act="epOut">この話を書き出し</button><button data-act="delEp">この話を削除</button><div class="bw"><button class="bear" data-act="bear" aria-label="使い方のヒント" aria-expanded="false">🧸</button><div class="bubble" hidden>ピック：私は濡れ場の割合を出すのに使ってるけど、魅せ場にしるしを入れておけば全体の何％が魅せシーンかわかるよ！<br>プロットの書き方は台本でも箇条書きでも好きにしてね。小説をコピペして割ることもできるよ。</div></div><button class="bear hq"<button class="bear hq" data-act="help" aria-label="使い方" title="使い方">？</button></div></header>
 <div class="ehead"><span class="epno${e.ara?' ar':e.kaki?' kk':''}">${n}</span><input id="sub" placeholder="サブタイトル" value="${esc(e.sub)}"><label class="esw" title="Enterを素早く2回押したときにページを区切るかどうか"><input type="checkbox" id="entsw"${w.ent===false?'':' checked'}><span class="tg"></span>Enter区切り${w.ent===false?'OFF':'ON'}</label><button class="eset" data-act="epSet">話の設定</button></div>
 <div id="pages"></div>`;
-$('#foot').hidden=false;const c=$('#cut');if(c.classList.contains('fl')){c.hidden=false;requestAnimationFrame(place)}pages()}
+$('#foot').hidden=false;$('#mgep').hidden=w.eps.indexOf(e)<1;const c=$('#cut');if(c.classList.contains('fl')){c.hidden=false;requestAnimationFrame(place)}pages()}
 function pages(focus){const e=cur.e,box=$('#pages');
 box.innerHTML=e.pages.map((p,i)=>(i?`<button class="sep${on(e.pages,i)?' sp':''}" title="クリックで見開き／右クリックで結合" data-act="sep" data-i="${i}" aria-label="P${i}とP${i+1}の区切り"><span class="ln"></span>${on(e.pages,i)?`<span class="lb">見開き P${i}-${i+1}</span>`:''}</button>`:'')
 +`<div class="pg${SEL.has(p)?' sel':''}" data-i="${i}"><button class="nb${p.c?' c':''}" data-act="color" data-i="${i}" aria-pressed="${p.c}" aria-label="P${i+1} ピック切替">${i+1}</button><textarea data-i="${i}" rows="1" placeholder="${i?'':'ここにプロットを書く…'}"></textarea><button class="tr" data-act="trash" data-i="${i}" aria-label="P${i+1}を削除" title="このページを削除"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M7 7v4M9 7v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`).join('')+'<div id="dropbar" hidden></div>';
@@ -171,6 +264,8 @@ function split(i,pos){const ps=cur.e.pages,p=ps[i];const b=p.t.slice(pos).replac
 const TYPED=new WeakSet();let SEL=new Set(),UNDO=null,undoT;
 function snap(){return cur.e.pages.map(p=>({...p}))}
 function showUndo(msg,before){UNDO={e:cur.e,pages:before};$('#undoMsg').textContent=msg;$('#undo').hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{$('#undo').hidden=true},9000)}
+function epSnap(w){const eps=w.eps.slice();return{w,eps,at:cur.e,pg:new Map(eps.map(e=>[e,e.pages.map(p=>({...p}))])),sub:new Map(eps.map(e=>[e,e.sub]))}}
+function epUndo(snap,msg){UNDO={snap};$('#undoMsg').textContent=msg;$('#undo').hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{$('#undo').hidden=true},9000)}
 function hideUndo(){$('#undo').hidden=true;clearTimeout(undoT)}
 /* 並べ替え・削除後の見開き：偶数ページ分なら同じ2ページが隣り合う偶数位置のものだけ残し、奇数ページ分なら影響位置以降を解除 */
 function targetSet(i){const p=cur.e.pages[i];return SEL.has(p)&&SEL.size>0?cur.e.pages.filter(x=>SEL.has(x)):[p]}
@@ -334,7 +429,7 @@ bear:b=>{const u=b.nextElementSibling;u.hidden=!u.hidden;b.setAttribute('aria-ex
 trash:b=>{delPages(targetSet(+b.dataset.i))},
 selDel:()=>{const l=[...SEL];if(l.length)delPages(l)},
 selClear,
-undo:()=>{if(!UNDO)return;const u=UNDO;UNDO=null;hideUndo();if(u.eps){if(cur.w===u.w&&!cur.e&&u.w.eps.length===u.eps.length&&u.eps.every(x=>u.w.eps.includes(x))){u.w.eps=u.eps;save(true);route();toast('元に戻しました')}return}if(cur.e!==u.e)return;u.e.pages=u.pages;SEL.clear();save();pages();toast('元に戻しました')},
+undo:()=>{if(!UNDO)return;const u=UNDO;UNDO=null;hideUndo();if(u.snap){const w=u.snap.w;w.eps=u.snap.eps;u.snap.pg.forEach((ps,e)=>{e.pages=ps;e.sub=u.snap.sub.get(e)});save(true);toast('元に戻しました');go(`e-${w.id}-${u.snap.at.id}`);return}if(u.eps){if(cur.w===u.w&&!cur.e&&u.w.eps.length===u.eps.length&&u.eps.every(x=>u.w.eps.includes(x))){u.w.eps=u.eps;save(true);route();toast('元に戻しました')}return}if(cur.e!==u.e)return;u.e.pages=u.pages;SEL.clear();save();pages();toast('元に戻しました')},
 home:()=>go('shelf'),
 openWork:b=>go('w-'+b.dataset.id),
 newWork:()=>settings(newWork(''),true),
@@ -377,10 +472,20 @@ modal(`<h3>P${i}とP${i+1}の区切り</h3><div class="stack">${isOn?`<button da
 spOn:b=>{const ps=cur.e.pages,i=+b.dataset.i;ps[i].s=true;ps[i].sp=ps[i-1].pid;save();close();pages()},
 spOff:b=>{const q=cur.e.pages[+b.dataset.i];q.s=false;q.sp='';save();close();pages()},
 unsep:b=>{close();merge(+b.dataset.i)},
+splitEp:()=>{const {w,e}=cur,t=lastTa&&document.contains(lastTa)?lastTa:null;if(!t)return toast('次の話にしたい場所をタップしてから押してください');
+const i=+t.dataset.i,pos=t.selectionStart,ps=e.pages,p=ps[i],head=p.t.slice(0,pos).replace(/\n+$/,''),tail=p.t.slice(pos).replace(/^\n+/,'');
+if(!tail.trim()&&!ps.slice(i+1).some(x=>x.t.trim()))return toast('ここから先に文章がありません');const snap=epSnap(w);
+const keep=ps.slice(0,i),move=ps.slice(i+1);if(head){p.t=head;keep.push(p);if(tail||!move.length)move.unshift(NP(tail))}else{p.t=tail;move.unshift(p)}if(!keep.length)keep.push(NP(''));
+move[0].s=false;move[0].sp='';const ne=newEp();ne.kaki=e.kaki;ne.ara=e.ara;ne.pages=move;e.pages=keep;w.eps.splice(w.eps.indexOf(e)+1,0,ne);save(true);route();
+epUndo(snap,`ここから先を${epLb(w,ne)}にしました`)},
+mergeEp:()=>{const {w,e}=cur,k=w.eps.indexOf(e),pv=w.eps[k-1];if(!pv)return;if(pv.done)return toast(`${epLb(w,pv)}は作業済みなので結合できません`);
+ask(`${epLb(w,e)}を${epLb(w,pv)}のうしろにつなげて、1つの話にしますか？`,'結合する',()=>{const snap=epSnap(w),n=pv.pages.length,empty=x=>!x.t.trim();if(pv.pages.length===1&&empty(pv.pages[0]))pv.pages=[];
+const add=e.pages.filter((x,j)=>!(e.pages.length>1&&j===e.pages.length-1&&empty(x)));if(add[0]){add[0].s=false;add[0].sp=''}pv.pages=pv.pages.concat(add);if(!pv.pages.length)pv.pages=[NP('')];if(!pv.sub)pv.sub=e.sub;
+w.eps.splice(k,1);save(true);const show=()=>epUndo(snap,`${epLb(w,pv)}に結合しました`);addEventListener('hashchange',show,{once:true});location.hash=`e-${w.id}-${pv.id}`})},
 cut:()=>{if(cut._drag){cut._drag=false;return}const t=lastTa&&document.contains(lastTa)?lastTa:null;if(t)split(+t.dataset.i,t.selectionStart);else{cur.e.pages.push(NP(''));save();pages([cur.e.pages.length-1,0])}}
 };
 document.addEventListener('click',ev=>{if(!ev.target.closest('.bw'))document.querySelectorAll('.bubble').forEach(b=>{b.hidden=true;b.previousElementSibling.setAttribute('aria-expanded','false')});const b=ev.target.closest('[data-act]');if(b&&!b.disabled){A[b.dataset.act]&&A[b.dataset.act](b,ev);return}if(ev.target.id==='modal')close()});
-const cut=$('#cut');cut.addEventListener('pointerdown',ev=>ev.preventDefault());
+const cut=$('#cut');['#cut','#nxep','#mgep'].forEach(q=>$(q).addEventListener('pointerdown',ev=>ev.preventDefault()));
 const mob=matchMedia('(pointer:coarse)').matches;
 let cpos=null,cst=null;try{cpos=JSON.parse(localStorage.getItem(KEY+'-cut'))}catch(x){}
 const vv=()=>window.visualViewport||{offsetTop:0,offsetLeft:0,width:innerWidth,height:innerHeight};
