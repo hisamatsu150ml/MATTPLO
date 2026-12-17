@@ -24,7 +24,8 @@ const unn=e=>e.kaki||e.ara;
 const epNo=(w,e)=>unn(e)?0:w.eps.filter(x=>!unn(x)).indexOf(e)+1;
 const epLb=(w,e)=>e.ara?'あらすじ':e.kaki?'かきおろし':`第${epNo(w,e)}話`;
 const newWork=t=>({id:uid(),title:t,label:'',genres:[],free:'',color:COLORS[D.works.length%COLORS.length],unit:5,pat:'none',mode:'manga',nv:{vert:true,font:'M'},ne:{enc:'utf8',dir:'v',size:10.5},eps:[],at:Date.now()});
-function norm(w){w.id=String(w.id||uid()).replace(/[^a-z0-9]/gi,'').toLowerCase()||uid();w.title=w.title||'無題の作品';w.label=w.label||'';w.genres=Array.isArray(w.genres)?w.genres:[];w.free=w.free||'';w.color=w.color||COLORS[0];w.pat=PATS.some(p=>p[0]===w.pat)?w.pat:'none';w.unit=Math.max(1,Math.min(99,parseInt(w.unit)||5));w.mode=['manga','novel','script'].includes(w.mode)?w.mode:'manga';w.nv=Object.assign({vert:true,font:'M'},w.nv||{});w.sv=Object.assign({vert:false,font:'R'},w.sv||{});w.ne=Object.assign({enc:'utf8',dir:'v',size:10.5},w.ne||{});w.eps=(w.eps||[]).map(e=>({kaki:!!e.kaki&&!e.ara,ara:!!e.ara,done:!!e.done,nv:String(e.nv||''),sc:(Array.isArray(e.sc)?e.sc:[]).map(b=>({k:['h','a','d','b'].includes(b.k)?b.k:'a',n:String(b.n||''),t:String(b.t||''),c:!!b.c})),id:String(e.id||uid()).replace(/[^a-z0-9]/gi,'').toLowerCase()||uid(),sub:e.sub||'',pages:(e.pages&&e.pages.length?e.pages:[{t:''}]).map(p=>({t:String(p.t||''),c:!!p.c,s:!!p.s,pid:String(p.pid||uid()),sp:p.sp?String(p.sp):''}))}));w.eps.forEach(e=>e.pages.forEach((p,i)=>{if(p.s&&!p.sp&&i>0)p.sp=e.pages[i-1].pid}));return w}
+const zn=v=>parseInt(String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[^0-9]/g,''));
+function norm(w){w.vm=!!w.vm;w.vols=(Array.isArray(w.vols)?w.vols:[]).map(zn).filter((v,i,a)=>v>0&&(!i||v>a[i-1]));w.id=String(w.id||uid()).replace(/[^a-z0-9]/gi,'').toLowerCase()||uid();w.title=w.title||'無題の作品';w.label=w.label||'';w.genres=Array.isArray(w.genres)?w.genres:[];w.free=w.free||'';w.color=w.color||COLORS[0];w.pat=PATS.some(p=>p[0]===w.pat)?w.pat:'none';w.unit=Math.max(1,Math.min(99,parseInt(w.unit)||5));w.mode=['manga','novel','script'].includes(w.mode)?w.mode:'manga';w.nv=Object.assign({vert:true,font:'M'},w.nv||{});w.sv=Object.assign({vert:false,font:'R'},w.sv||{});w.ne=Object.assign({enc:'utf8',dir:'v',size:10.5},w.ne||{});w.eps=(w.eps||[]).map(e=>({kaki:!!e.kaki&&!e.ara,ara:!!e.ara,done:!!e.done,nv:String(e.nv||''),sc:(Array.isArray(e.sc)?e.sc:[]).map(b=>({k:['h','a','d','b'].includes(b.k)?b.k:'a',n:String(b.n||''),t:String(b.t||''),c:!!b.c})),id:String(e.id||uid()).replace(/[^a-z0-9]/gi,'').toLowerCase()||uid(),sub:e.sub||'',pages:(e.pages&&e.pages.length?e.pages:[{t:''}]).map(p=>({t:String(p.t||''),c:!!p.c,s:!!p.s,pid:String(p.pid||uid()),sp:p.sp?String(p.sp):''}))}));w.eps.forEach(e=>e.pages.forEach((p,i)=>{if(p.s&&!p.sp&&i>0)p.sp=e.pages[i-1].pid}));return w}
 const SMPV=2;
 function seed(at){const G={label:'ほしぞらコミックス',genres:['少年','異世界'],sample:SMPV};
 const SUB=['はじまりの手紙','消えた宛先','時計塔の番人','流れ星の郵便局','空へ届ける'];
@@ -233,18 +234,18 @@ modal(`<h3>作品を検索</h3><label class="f">キーワード<input id="q" typ
 <div class="row"><button data-act="fclear">クリア</button><span class="sp"></span><button class="pri" data-act="close">結果を見る</button></div>`)}
 /* 作品フォルダ */
 function folder(w){if(selWork!==w.id){sel=false;S.clear();selWork=w.id}cur={w};document.title=w.title+' | MATTPLO';
-const s=sumW(w,w.eps),u=w.unit,mg=w.mode==='manga',cust=u!==5&&u!==6;const chunks=[];let cu=null;
-w.eps.forEach(e=>{if(!cu||(!unn(e)&&cu.n>=u)){cu={eps:[],n:0,a:0,b:0};chunks.push(cu)}cu.eps.push(e);if(!unn(e)){cu.n++;const no=epNo(w,e);if(!cu.a)cu.a=no;cu.b=no}});
+const s=sumW(w,w.eps),u=w.unit,mg=w.mode==='manga',vm=w.vm&&w.vols.length,cust=!vm&&u!==5&&u!==6;const chunks=[];let cu=null;const vk=e=>{const no=epNo(w,e),k=w.vols.findIndex(b=>no<=b);return k<0?w.vols.length:k};
+w.eps.forEach(e=>{if(!cu||(!unn(e)&&(vm?vk(e)!==cu.v:cu.n>=u))){cu={eps:[],n:0,a:0,b:0,v:vm&&!unn(e)?vk(e):cu?cu.v:0};chunks.push(cu)}cu.eps.push(e);if(!unn(e)){cu.n++;const no=epNo(w,e);if(!cu.a)cu.a=no;cu.b=no}});
 if(!chunks.length)chunks.push({eps:[],n:0});
 let groups='';chunks.forEach((c,ci)=>{const gs=sumW(w,c.eps),last=ci===chunks.length-1,spn=[...new Set(c.eps.filter(unn).map(e=>epLb(w,e)))];
-const ttl=(c.n?(c.a===c.b?`第${c.a}話`:`第${c.a}–${c.b}話`):'')+(spn.length?(c.n?'＋':'')+spn.join('・'):'');
+const ttl=(vm?(c.v<w.vols.length?`${c.v+1}巻　`:'巻未設定　'):'')+(c.n?(c.a===c.b?`第${c.a}話`:`第${c.a}–${c.b}話`):'')+(spn.length?(c.n?'＋':'')+spn.join('・'):'');
 groups+=`<section class="grp">${c.eps.length?`<h3>${ttl}<small>${gs.t}${gs.u}${mg?`・ピック${gs.c}p（${pct(gs.c,gs.t)}%）`:''}</small></h3>`:''}<div class="grid">${c.eps.map(e=>{const es=sumW(w,[e]);return`<div><button class="ep${e.ara?' ar':e.kaki?' kk':''}${e.done?' dn':''}${S.has(e.id)?' on':''}" style="--c:${esc(w.color)}" data-act="openEp" data-id="${e.id}"><span class="no">${epLb(w,e)}</span><span class="sb">${e.done?'作業済み':esc(e.sub)}</span>${sel&&!e.done?'<span class="ck"></span>':''}</button><div class="epm">${e.done?'—':`${es.t}${es.u}${mg?` <em>${pct(es.c,es.t)}%</em>`:''}`}</div></div>`}).join('')}${last&&!sel?'<div><button class="addep" data-act="addEp">＋ 話を追加</button></div><div><button class="addep" data-act="addKaki">＋ かきおろしを追加</button></div>':''}</div></section>`});
 
 app.innerHTML=`<header class="top"><button class="back" data-act="home">‹ 本棚</button><div class="tools"><button class="hl" data-act="selMode">${sel?'選択をやめる':'話を選んで書き出し'}</button>${mg?'':'<button data-act="nvOutSet">書き出し設定</button>'}<button data-act="settings">設定</button><button class="dupb" data-act="dupWork">複製</button><button data-act="backupWork">この作品をバックアップ</button><button class="bear hq" data-act="fhelp" aria-label="作品フォルダの使い方" title="使い方">？</button></div></header>
 <section class="whead" style="--c:${esc(w.color)}"><div class="mini" data-p="${w.pat}" style="${pst(w)}"></div><div><h2>${esc(w.title)}</h2><div class="tags"><i class="md">${MN[w.mode]}</i>${[w.label,...w.genres,w.free].filter(Boolean).map(g=>`<i>${esc(g)}</i>`).join('')}</div><p class="tot">全${w.eps.length}話・合計 <b>${s.t}</b>${s.u}${mg?`・ピック${s.c}p（${pct(s.c,s.t)}%）`:''}</p></div></section>
 
 ${sel?`<div class="selbar"><span style="width:100%;font-size:14px;color:var(--sub)">書き出す話をタップして選んでください</span><button data-act="selAll">${S.size===w.eps.length?'選択解除':'すべて選択'}</button><span>${S.size}話を選択中</span><span class="sp"></span><button data-act="pdf">PDF書き出し</button><button data-act="txt">テキスト保存</button><button data-act="copy">コピー</button></div>`:''}
-<div class="bar"><span>${mg?'ページ数':'文字数'}の小計</span><label><input type="checkbox" data-unit="5"${u===5?' checked':''}>5話ごと</label><label><input type="checkbox" data-unit="6"${u===6?' checked':''}>6話ごと</label><label class="cu"><input type="checkbox" data-unit="c"${cust?' checked':''}>自由<input type="number" id="cuv" min="1" max="99" inputmode="numeric" placeholder="例10" value="${cust?u:''}" aria-label="何話ごとか">話ごと</label><span class="dnset">第<input id="dna" type="text" inputmode="numeric" maxlength="3" placeholder="1" aria-label="何話から">話～第<input id="dnb" type="text" inputmode="numeric" maxlength="3" placeholder="5" aria-label="何話まで">話を<button data-act="doneSet">作業済みにする</button></span></div>
+<div class="bar"><span>${mg?'ページ数':'文字数'}の小計</span><label><input type="checkbox" data-unit="5"${!vm&&u===5?' checked':''}>5話ごと</label><label><input type="checkbox" data-unit="6"${!vm&&u===6?' checked':''}>6話ごと</label><label class="cu"><input type="checkbox" data-unit="c"${cust?' checked':''}>自由<input type="number" id="cuv" min="1" max="99" inputmode="numeric" placeholder="例10" value="${cust?u:''}" aria-label="何話ごとか">話ごと</label><label><input type="checkbox" data-unit="v"${vm?' checked':''}>巻ごと</label>${vm?'<button class="volb" data-act="volSet">巻の区切りを設定</button>':''}<span class="dnset">第<input id="dna" type="text" inputmode="numeric" maxlength="3" placeholder="1" aria-label="何話から">話～第<input id="dnb" type="text" inputmode="numeric" maxlength="3" placeholder="5" aria-label="何話まで">話を<button data-act="doneSet">作業済みにする</button></span></div>
 <main>${groups}</main>`}
 
 /* プロット編集 */
@@ -267,6 +268,7 @@ function snap(){return cur.e.pages.map(p=>({...p}))}
 function showUndo(msg,before){UNDO={e:cur.e,pages:before};$('#undoMsg').textContent=msg;$('#undo').hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{$('#undo').hidden=true},9000)}
 function epSnap(w){const eps=w.eps.slice();return{w,eps,at:cur.e,pg:new Map(eps.map(e=>[e,{pages:e.pages.map(p=>({...p})),sc:e.sc.map(b=>({...b})),nv:e.nv,sub:e.sub}]))}}
 function epUndo(snap,msg){UNDO={snap};$('#undoMsg').textContent=msg;$('#undo').hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{$('#undo').hidden=true},9000)}
+let VE=null;function volRead(){document.querySelectorAll('.ve').forEach(x=>{VE[+x.dataset.i]=zn(x.value)})}
 function hideUndo(){$('#undo').hidden=true;clearTimeout(undoT)}
 /* 並べ替え・削除後の見開き：偶数ページ分なら同じ2ページが隣り合う偶数位置のものだけ残し、奇数ページ分なら影響位置以降を解除 */
 function targetSet(i){const p=cur.e.pages[i];return SEL.has(p)&&SEL.size>0?cur.e.pages.filter(x=>SEL.has(x)):[p]}
@@ -535,6 +537,14 @@ if(m==='novel')pv.nv=[pv.nv.replace(/\n+$/,''),e.nv.replace(/^\n+/,'')].filter(x
 else if(m==='script'){const emp=x=>!x.t.trim()&&!x.n.trim();pv.sc=(pv.sc.length===1&&emp(pv.sc[0])?[]:pv.sc).concat(e.sc.filter(x=>!emp(x)));if(!pv.sc.length)pv.sc=[BK('h')]}
 else{const empty=x=>!x.t.trim();if(pv.pages.length===1&&empty(pv.pages[0]))pv.pages=[];const add=e.pages.filter((x,j)=>!(e.pages.length>1&&j===e.pages.length-1&&empty(x)));if(add[0]){add[0].s=false;add[0].sp=''}pv.pages=pv.pages.concat(add);if(!pv.pages.length)pv.pages=[NP('')]}
 if(!pv.sub)pv.sub=e.sub;w.eps.splice(k,1);save(true);const show=()=>epUndo(snap,`${epLb(w,pv)}に結合しました`);addEventListener('hashchange',show,{once:true});location.hash=`e-${w.id}-${pv.id}`})},
+volSet:()=>{VE=null;A.volUI()},
+volUI:()=>{if(!VE)VE=(cur.w.vols.length?cur.w.vols:[6]).slice();const ends=VE;
+modal(`<h3>巻の区切り</h3><p class="hint">巻ごとに、最後の話数を入れてください（全角・半角どちらでもOK）。設定した巻よりあとの話は「巻未設定」にまとまります。かきおろし・あらすじは、直前の話と同じ巻に入ります。</p><div class="vols">${ends.map((b,i)=>`<div class="vrow"><b>${i+1}巻</b><span>第${i?ends[i-1]+1:1}話～第</span><input class="ve" data-i="${i}" type="text" inputmode="numeric" maxlength="3" value="${b}" aria-label="${i+1}巻の最後の話数"><span>話</span>${i===ends.length-1&&i?`<button class="vdel" data-act="volDel" aria-label="${i+1}巻を消す">×</button>`:''}</div>`).join('')}</div>
+<button class="addvol" data-act="volAdd">＋ 次の巻を追加</button><div class="row"><span class="sp"></span><button data-act="volCancel">キャンセル</button><button class="pri" data-act="volOk">この区切りで小計</button></div>`)},
+volAdd:()=>{volRead();const l=VE[VE.length-1]||0;VE.push(l+(VE.length>1?VE[VE.length-1]-VE[VE.length-2]:l)||l+5);A.volUI()},
+volDel:()=>{volRead();VE.pop();A.volUI()},
+volCancel:()=>{VE=null;close()},
+volOk:()=>{volRead();const bad=VE.findIndex((v,i)=>!(v>0)||(i&&v<=VE[i-1]));if(bad>=0)return toast(`${bad+1}巻の最後の話数は、前の巻より大きい数字にしてください`);const w=cur.w;w.vols=VE.slice();w.vm=true;VE=null;save(true);close();route()},
 dupWork:b=>{if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='もう一度押す';toast('もう一度押すと本棚に複製します');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('arm');b.textContent='複製'},4000);return}clearTimeout(b._t);const w=cur.w,c=JSON.parse(JSON.stringify(w));c.id=uid();delete c.sample;delete c.upd;c.title=w.title.replace(/（サンプル）$/,'')+'（コピー）';c.at=Date.now();
 c.eps.forEach(e=>{e.id=uid();const mp=new Map();e.pages.forEach(p=>{const n=uid();mp.set(p.pid,n);p.pid=n});e.pages.forEach(p=>{if(p.sp)p.sp=mp.get(p.sp)||''})});
 norm(c);D.works.splice(D.works.indexOf(w)+1,0,c);save(true);go('shelf');setTimeout(()=>toast(`「${c.title}」を本棚に追加しました`),50)},
@@ -562,8 +572,8 @@ else if(t.id==='sub'){cur.e.sub=t.value;save()}
 else if(t.id==='q'){F.q=t.value;shelf()}});
 document.addEventListener('change',ev=>{const t=ev.target;
 if(t.id==='fl'){F.label=t.value;shelf()}
-else if(t.dataset.unit){if(t.dataset.unit==='c'){const v=parseInt($('#cuv').value);if(t.checked&&v>0){cur.w.unit=Math.min(99,v)}else if(t.checked){t.checked=false;$('#cuv').focus();toast('何話ごとか数字を入れてください');return}else cur.w.unit=5}else cur.w.unit=+t.dataset.unit;save();route()}
-else if(t.id==='cuv'){const v=parseInt(t.value);if(v>0){cur.w.unit=Math.min(99,v);save();route()}}
+else if(t.dataset.unit){if(t.dataset.unit==='v'){if(t.checked){t.checked=false;A.volSet()}else{cur.w.vm=false;save();route()}return}cur.w.vm=false;if(t.dataset.unit==='c'){const v=parseInt($('#cuv').value);if(t.checked&&v>0){cur.w.unit=Math.min(99,v)}else if(t.checked){t.checked=false;$('#cuv').focus();toast('何話ごとか数字を入れてください');return}else cur.w.unit=5}else cur.w.unit=+t.dataset.unit;save();route()}
+else if(t.id==='cuv'){cur.w.vm=false;const v=parseInt(t.value);if(v>0){cur.w.unit=Math.min(99,v);save();route()}}
 else if(t.id==='keepOn'){const st=gdSt();st.keep=t.checked;gdSave(st);toast(t.checked?'次からもログインしたままになります':'次に開いたときはログアウトした状態になります')}
 else if(t.id==='entsw'){cur.w.ent=t.checked;save();t.parentNode.lastChild.textContent='Enter区切り'+(t.checked?'ON':'OFF');toast(t.checked?'Enter2回で区切れます':'Enter区切りをOFFにしました（Ctrl/⌘+Enterや区切るボタンは使えます）')}
 else if(t.id==='file'&&t.files[0]){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(x){}t.value='';
