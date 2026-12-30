@@ -38,14 +38,14 @@
 - localStorage のキー：`mattplo-v1`（本体 D）、`-theme`、`-cut`、`-gd`（同期状態）、`-gbub`（未ログインのお知らせ。'never' か時刻）、`-bk`、`-bksnooze`、`-since`
 - `D = {works:[...], profile:{name,pdfFont,pdfCols,ne:{novel:{enc,dir,size},script:{...}}}, del:{id:time}}`
 - work：`{id,title,label,genres,free,color,pat,unit,mode:'manga'|'novel'|'script',nv:{vert,font:'M'|'G'|'R'},sv:{vert,font},ent,eps:[...],upd,sample?}`
-- episode：`{id,sub,kaki,ara,done,nv:string,sc:[{k:'h'|'a'|'d'|'b',n,t,c}],pages:[{t,c,s,pid,sp}]}`
+- episode：`{id,sub,kaki,ara,done,dp,dc,nv:string,sc:[{k:'h'|'a'|'d'|'b',n,t,c}],pages:[{t,c,s,pid,sp}]}`
 - `norm()` が欠けた項目を埋めます。`sample` 付きの作品は同期しません。
 
 ## 主な仕様
 - 漫画：Enterを2回押すとページを区切り、ノンブルを自動でふります。ほかに、見開き、ピック（★）率、話ごとの小計（5話・6話・自由入力）、Enter区切りの ON/OFF があります。
 - かきおろし・あらすじの話は、番号を飛ばします（`unn(e)`）。
 - 小計の区切り：5話・6話・自由（`w.unit`）、巻ごと（`w.vm`＋`w.vols`＝各巻の最後の話数、`volSet`）、集計しない（`w.ns`）。
-- 作業済み（`e.done`）：小計バー右端の「第〇話～第〇話を作業済みにする」（`doneSet`、全角数字OK）。グレー表紙になり、次の話を自動追加。タップで解除。範囲内に中身のある話があれば消さずに、作業済みの空の話を前に差し込んで繰り下げます。
+- 作業済み（`e.done`）：小計バー右端の「第〇話～第〇話を作業済みにする」（`doneSet`、全角数字OK）。グレー表紙になり、次の話を自動追加。タップでページ数（`dp`、漫画）・文字数（`dc`、小説・台本）を入れると小計と合計に入ります（`donePg`）。解除もこの画面から。範囲内に中身のある話があれば消さずに、作業済みの空の話を前に差し込んで繰り下げます。
 - 作品フォルダで表紙をドラッグ（タッチは長押し400ms）すると `w.eps` の順番を変えます（`FD`/`fdEnd`、元に戻すあり）。話数・書き出しは並び順から毎回計算します。
 - 話の分割・結合：漫画は下のバー、小説・台本は文字数の行の右端に「ここから次の話」（`splitEp`）、第2話以降に「前の話と結合」（`mergeEp`）。`epSnap`/`epUndo` で元に戻せます。
 - 作品の種類を切り替えると、切り替え先が空の話へ元のモードの本文を自動で取り込みます（`saveSet`、`getT`/`setT`）。
