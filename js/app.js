@@ -4,7 +4,7 @@ const GOOGLE_CLIENT_ID=window.MATTPLO_CLIENT_ID||null;/* GitHub版：Google Clou
 const GSCOPE='https://www.googleapis.com/auth/drive.appdata openid email profile';
 const KEY='mattplo-v1';
 /* アップデート情報（GitHubへ上げるたびに日付と内容を更新。前回から24時間以内の追加は下に足していく） */
-const UPDATE={date:'2026-12-17',items:['ページ数・文字数の小計を「巻ごと」に区切れるようになりました。1巻は1～6話、2巻は7～16話…のように、巻ごとに好きな話数を決められます。','小計を「集計しない」も選べるようになりました。','「作業済み」にした範囲に書きかけの話があるときは、消さずにうしろの話数へ繰り下げるようにしました。','作品の種類（漫画・小説・台本）を切り替えたとき、まだ空の話には、元のモードの本文を自動で取り込むようにしました。']};
+const UPDATE={date:'2026-12-30',items:['「作業済み」にした話のグレーの表紙をタップすると、ページ数（小説・台本は文字数）を入れられるようになりました。','入れたページ数は、5話・6話・巻ごとの小計と全体の合計に入ります。']};
 let tc=null,gtok=null,gexp=0,user=null,syncT,sync='';
 const GENRES=['少年','少女','青年','女性','TL','BL','百合','異世界','ホラー','エッセイ','４コマ','アダルト'];
 const COLORS=['#e2383f','#2f6bff','#1f9e6e','#e8920c','#8a4fd8','#2a2833','#d94f93','#2a9bbf'];
